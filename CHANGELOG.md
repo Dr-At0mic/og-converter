@@ -5,6 +5,12 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **JFIF files**: a `.jfif` (or `.jif`) picture is now recognised as the JPEG it is, so dragging one opens the same wheel as a
+  `.jpg`: Convert, Crop, Rotate, Compress, Remove EXIF and pictures-to-one-PDF all work on it. **JFIF** is also offered as an output
+  format on the Convert wheel, next to JPG, and compressing a `.jfif` keeps its extension.
+
 ## [1.8.0]
 
 - **Several pictures to one PDF**: select several pictures, tap the wheel key and choose **PDF**. OG Converter now asks whether to

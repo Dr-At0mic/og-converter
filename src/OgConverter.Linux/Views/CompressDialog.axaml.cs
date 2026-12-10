@@ -667,7 +667,7 @@ namespace OgConverter.Views
                     if (_o.Format == "avif") warnings.Add("AVIF opens in modern browsers, phones and image viewers; older software may not.");
                     if (lossy && _o.Format == "keep" && _ext == "png" && _image?.HasPartialAlpha == true)
                         warnings.Add("This PNG has soft transparency, which a reduced palette would ruin; it will be optimized (and resized if chosen) instead. WebP keeps soft edges and is much smaller.");
-                    if (!lossy && _o.Format == "keep" && _ext is "jpg" or "jpeg" && !_o.StripMetadata)
+                    if (!lossy && _o.Format == "keep" && _ext is "jpg" or "jpeg" or "jfif" or "jif" && !_o.StripMetadata)
                         return "Lossless JPEG optimization works by removing metadata. Turn on \"Remove metadata\", or use Lossy.";
                     if (!lossy && _o.Format == "webp" && _image?.BitsPerChannel > 8)
                         return "This is a 16-bit image; WebP stores 8 bits per channel, so it wouldn't be lossless. Choose PNG or JPEG XL.";

@@ -248,7 +248,7 @@ namespace OgConverter.Services
             using var data = new MemoryStream();
             string ext = Path.GetExtension(imagePath).ToLowerInvariant();
             XImage? xImage = null;
-            if (ext is ".jpg" or ".jpeg" && ImageCodec.ReadOrientation(image.Metadata) == 1)
+            if (ext is ".jpg" or ".jpeg" or ".jfif" or ".jif" && ImageCodec.ReadOrientation(image.Metadata) == 1)
             {
                 using var fs = File.OpenRead(imagePath);
                 fs.CopyTo(data);

@@ -686,7 +686,7 @@ namespace OgConverter
             var dlg = new OpenFileDialog
             {
                 Title = "Choose any file to test OG Converter",
-                Filter = "All Files (*.*)|*.*|Images (*.jpg;*.png;*.webp)|*.jpg;*.png;*.webp|Videos (*.mp4;*.mov)|*.mp4;*.mov|Audio (*.mp3;*.wav)|*.mp3;*.wav"
+                Filter = "All Files (*.*)|*.*|Images (*.jpg;*.jpeg;*.jfif;*.png;*.webp)|*.jpg;*.jpeg;*.jfif;*.png;*.webp|Videos (*.mp4;*.mov)|*.mp4;*.mov|Audio (*.mp3;*.wav)|*.mp3;*.wav"
             };
 
             if (dlg.ShowDialog() == true)

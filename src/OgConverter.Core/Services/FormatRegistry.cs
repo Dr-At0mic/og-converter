@@ -18,7 +18,7 @@ namespace OgConverter.Services
 
             return ext switch
             {
-                ".jpg" or ".jpeg" or ".png" or ".webp" or ".bmp" or ".gif" or ".tiff" or ".tif" or ".ico" or ".avif" or ".svg" or ".heic" or ".heif" => FileCategory.Image,
+                ".jpg" or ".jpeg" or ".jfif" or ".jif" or ".png" or ".webp" or ".bmp" or ".gif" or ".tiff" or ".tif" or ".ico" or ".avif" or ".svg" or ".heic" or ".heif" => FileCategory.Image,
                 ".mp4" or ".mov" or ".mkv" or ".webm" or ".avi" or ".wmv" or ".flv" or ".m4v" or ".ts" => FileCategory.Video,
                 ".mp3" or ".wav" or ".flac" or ".m4a" or ".aac" or ".ogg" or ".opus" or ".wma" or ".aiff" => FileCategory.Audio,
                 ".pdf" or ".docx" or ".doc" or ".odt" or ".rtf" or ".txt" or ".md" or ".markdown" or ".html" or ".htm" or ".mht" or ".mhtml" or ".json" => FileCategory.Document,
@@ -97,6 +97,7 @@ namespace OgConverter.Services
                     AddIfDifferent(list, "PNG", "Portable Network Graphics (Lossless)", "png", "\uE91B");
                     AddIfDifferent(list, "WEBP", "Modern Web Format (High Compression)", "webp", "\uE774");
                     AddIfDifferent(list, "JPG", "Standard JPEG Image", "jpg", "\uE91B");
+                    AddIfDifferent(list, "JFIF", "JPEG with the .jfif extension (same picture)", "jfif", "\uE91B");
                     AddIfDifferent(list, "AVIF", "Next-Gen AV1 Image Format", "avif", "\uE91B");
                     AddIfDifferent(list, "BMP", "Uncompressed Bitmap", "bmp", "\uE91B");
                     AddIfDifferent(list, "PDF", "Convert image to single-page PDF", "pdf", "\uE8A5");
@@ -231,8 +232,7 @@ namespace OgConverter.Services
 
             void AddIfDifferent(List<WheelItem> items, string title, string desc, string ext, string glyph)
             {
-                if (string.Equals(ext, currentExt, StringComparison.OrdinalIgnoreCase) ||
-                    (ext == "jpg" && currentExt == "jpeg"))
+                if (IsSameFormat(ext, currentExt))
                 {
                     // Can still offer compress or re-encode, or skip
                     return;
@@ -248,6 +248,21 @@ namespace OgConverter.Services
                     Mode = WheelMode.Convert
                 });
             }
+        }
+
+        /// <summary>
+        /// Whether two extensions name the same format, so the wheel never offers a conversion to itself: .jfif and .jif
+        /// are JPEG files like .jpg and .jpeg, and .tif is .tiff.
+        /// </summary>
+        private static bool IsSameFormat(string ext, string currentExt)
+        {
+            static string Canonical(string e) => e.ToLowerInvariant() switch
+            {
+                "jpeg" or "jfif" or "jif" => "jpg",
+                "tif" => "tiff",
+                var other => other
+            };
+            return string.Equals(Canonical(ext), Canonical(currentExt), StringComparison.Ordinal);
         }
 
         private static List<WheelItem> GetToolItems(FileCategory category, string currentExt, string? filePath = null)

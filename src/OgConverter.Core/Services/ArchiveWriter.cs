@@ -517,7 +517,7 @@ namespace OgConverter.Services
             });
 
             var pictures = (Directory.Exists(copy) ? Directory.EnumerateFiles(copy, "*", SearchOption.AllDirectories) : new[] { copy })
-                .Where(p => Path.GetExtension(p).ToLowerInvariant() is ".jpg" or ".jpeg" || (o.Images == ImageRecompression.Lossless && Path.GetExtension(p).Equals(".png", StringComparison.OrdinalIgnoreCase)))
+                .Where(p => Path.GetExtension(p).ToLowerInvariant() is ".jpg" or ".jpeg" or ".jfif" or ".jif" || (o.Images == ImageRecompression.Lossless && Path.GetExtension(p).Equals(".png", StringComparison.OrdinalIgnoreCase)))
                 .ToList();
 
             if (o.Images != ImageRecompression.Guetzli)

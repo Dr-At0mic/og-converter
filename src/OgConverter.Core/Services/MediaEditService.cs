@@ -83,7 +83,7 @@ namespace OgConverter.Services
 
                 switch (ext)
                 {
-                    case "jpg" or "jpeg":
+                    case "jpg" or "jpeg" or "jfif" or "jif":
                     {
                         // Camera details are kept; the orientation tag is reset since the pixels are now upright
                         string target = targetFor(ext, suffix);
