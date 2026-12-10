@@ -68,7 +68,7 @@ Start dragging a file in File Explorer, then tap a key while still holding the m
 **In a code editor** (VS Code, Cursor, Windsurf, Antigravity and other VS Code-based editors), press and hold on a file or folder in the editor's file tree and tap the key the same way. OG Converter reads the item under the cursor (or the selected one) from the editor's accessibility tree, so it works even before the drag starts. Other editors work by dragging the file onto the wheel.
 
 ### `Shift`: Convert
-Change the file's format. For a PDF: Word, PNG, JPG, WebP, TIFF, or plain text.
+Change the file's format. For a PDF: Word, PNG, JPG, WebP, TIFF, or plain text. For a picture: PNG, WebP, JPG, **JFIF** (`.jfif`), AVIF, BMP, PDF, ICO or TIFF — and a `.jfif` or `.jif` you drag in is read as the JPEG it is, so it converts like any `.jpg`.
 
 ![Convert wheel (Shift) on a PDF](Assets/public/og-short-cut-convert.png)
 
@@ -94,7 +94,7 @@ Drag any file, open the **Tools** wheel (`Ctrl`), choose **Compress**. A dialog 
 
 | File type | Lossless | Lossy |
 |---|---|---|
-| **JPEG** | Metadata removed (GPS, camera, XMP); image data byte-for-byte identical; orientation preserved | JPEG / WebP / AVIF / JPEG XL with quality slider, resize, EXIF rotation applied |
+| **JPEG** (`.jpg`, `.jpeg`, `.jfif`, `.jif`) | Metadata removed (GPS, camera, XMP); image data byte-for-byte identical; orientation preserved | JPEG / WebP / AVIF / JPEG XL with quality slider, resize, EXIF rotation applied |
 | **PNG** | Optimized PNG (max zlib, adaptive filters), WebP lossless, JPEG XL lossless | **Palette PNG like TinyPNG/pngquant** (dithered, 16–256 colors), WebP, AVIF, JPEG XL, JPEG |
 | **BMP / TIFF / WebP / AVIF** | PNG, Deflate TIFF, WebP lossless, JPEG XL lossless | WebP, AVIF, JPEG XL, JPEG, resize |
 | **GIF** | Animated WebP (lossless) | Optimized palette, fewer colors, frame-rate cap, resize, or animated WebP |

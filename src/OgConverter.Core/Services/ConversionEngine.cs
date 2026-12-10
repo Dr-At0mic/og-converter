@@ -994,14 +994,18 @@ namespace OgConverter.Services
 
         private static string[] BuildFFmpegArgs(string input, string output, string targetExt, AppSettings settings)
         {
+            // FFmpeg's default JPEG is heavily compressed (blocky text); map the quality setting to its 2 (best)–31 scale: 85 → 4
+            string jpegQuality = Math.Clamp((int)Math.Round((100 - settings.ImageQuality) / 5.0) + 1, 2, 31).ToString();
+
             string[] codec = targetExt switch
             {
                 // Video to GIF high quality palette
                 "gif" => new[] { "-vf", "fps=15,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" },
 
                 "webp" => new[] { "-quality", settings.ImageQuality.ToString() },
-                // FFmpeg's default JPEG is heavily compressed (blocky text); map the quality setting to its 2 (best)–31 scale: 85 → 4
-                "jpg" or "jpeg" => new[] { "-q:v", Math.Clamp((int)Math.Round((100 - settings.ImageQuality) / 5.0) + 1, 2, 31).ToString() },
+                "jpg" or "jpeg" => new[] { "-q:v", jpegQuality },
+                // .jfif/.jif are JPEG too, but the extension names no container: say image2 explicitly or FFmpeg can't pick a muxer
+                "jfif" or "jif" => new[] { "-q:v", jpegQuality, "-f", "image2" },
                 // Icons are at most 256 x 256
                 "ico" => new[] { "-vf", "scale='min(256,iw)':'min(256,ih)':force_original_aspect_ratio=decrease" },
                 "avif" => new[] { "-c:v", "libsvtav1", "-crf", "30" },
@@ -1132,7 +1136,7 @@ namespace OgConverter.Services
             ImageEncoding? encoding = targetExt switch
             {
                 "png" => ImageEncoding.Png(),
-                "jpg" or "jpeg" => ImageEncoding.Jpeg(90),
+                "jpg" or "jpeg" or "jfif" or "jif" => ImageEncoding.Jpeg(90),
                 "bmp" => ImageEncoding.Bmp(),
                 "tiff" or "tif" => ImageEncoding.Tiff(),
                 "gif" => ImageEncoding.Gif(),

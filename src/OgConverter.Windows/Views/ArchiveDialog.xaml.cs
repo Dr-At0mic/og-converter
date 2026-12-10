@@ -37,7 +37,7 @@ namespace OgConverter.Views
             _path = path.TrimEnd('\\', '/');
             _isFolder = Directory.Exists(_path);
             _formats = ArchiveWriter.FormatsFor(_path).ToList();
-            _hasPictures = _isFolder || Path.GetExtension(_path).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png";
+            _hasPictures = _isFolder || Path.GetExtension(_path).ToLowerInvariant() is ".jpg" or ".jpeg" or ".jfif" or ".jif" or ".png";
             _o = Normalize(initial?.Clone() ?? new ArchiveOptions());
 
             FileInfoText.Text = Path.GetFileName(_path) + (_isFolder ? "  •  folder" : "");
@@ -75,7 +75,7 @@ namespace OgConverter.Views
                     // Picture sizes, for Guetzli's time estimate and size limit (headers only, so it's quick)
                     _jpegMegapixels = await System.Threading.Tasks.Task.Run(() =>
                         (_isFolder ? Directory.EnumerateFiles(_path, "*", SearchOption.AllDirectories) : new[] { _path })
-                            .Where(p => Path.GetExtension(p).ToLowerInvariant() is ".jpg" or ".jpeg")
+                            .Where(p => Path.GetExtension(p).ToLowerInvariant() is ".jpg" or ".jpeg" or ".jfif" or ".jif")
                             .Select(GuetzliService.Megapixels)
                             .Where(mp => mp > 0)
                             .ToList());

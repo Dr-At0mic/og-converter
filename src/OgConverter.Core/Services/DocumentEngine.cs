@@ -480,7 +480,7 @@ namespace OgConverter.Services
                 string mime = Path.GetExtension(path).ToLowerInvariant() switch
                 {
                     ".png" => "image/png",
-                    ".jpg" or ".jpeg" => "image/jpeg",
+                    ".jpg" or ".jpeg" or ".jfif" or ".jif" => "image/jpeg",
                     ".gif" => "image/gif",
                     ".bmp" => "image/bmp",
                     ".webp" => "image/webp",

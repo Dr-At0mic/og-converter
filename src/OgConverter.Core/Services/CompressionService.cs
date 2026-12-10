@@ -34,7 +34,7 @@ namespace OgConverter.Services
                 "gif" => CompressionKind.AnimatedGif,
                 "svg" => CompressionKind.Svg,
                 "ico" or "heic" or "heif" => null,
-                "jpg" or "jpeg" or "png" or "webp" or "bmp" or "tif" or "tiff" or "avif" => CompressionKind.Image,
+                "jpg" or "jpeg" or "jfif" or "jif" or "png" or "webp" or "bmp" or "tif" or "tiff" or "avif" => CompressionKind.Image,
                 "pdf" => CompressionKind.Pdf,
                 "docx" or "xlsx" or "pptx" or "ppsx" or "docm" or "xlsm" or "pptm" or "odt" or "ods" or "odp" => CompressionKind.Office,
                 "zip" or "tar" => CompressionKind.Archive,
@@ -121,7 +121,7 @@ namespace OgConverter.Services
                 case CompressionKind.Image when mode == CompressionMode.Lossless:
                     switch (ext)
                     {
-                        case "jpg" or "jpeg":
+                        case "jpg" or "jpeg" or "jfif" or "jif":
                             list.Add(("keep", "Optimized JPEG: metadata removed, pixels untouched"));
                             break;
                         case "png":
@@ -147,7 +147,7 @@ namespace OgConverter.Services
                 case CompressionKind.Image:
                     string keepLabel = ext switch
                     {
-                        "jpg" or "jpeg" => "JPEG (same format)",
+                        "jpg" or "jpeg" or "jfif" or "jif" => "JPEG (same format)",
                         "png" => "PNG with reduced colors (like TinyPNG)",
                         "webp" => "WebP (same format)",
                         "avif" => "AVIF (same format)",
@@ -158,7 +158,7 @@ namespace OgConverter.Services
                     if (ext != "webp") list.Add(("webp", "WebP: ≈30% smaller than JPEG, opens everywhere"));
                     if (ext != "avif" && !hasAlpha) list.Add(("avif", "AVIF: ≈50% smaller than JPEG, modern apps"));
                     list.Add(("jxl", "JPEG XL: smallest at high quality, limited app support"));
-                    if (ext is not ("jpg" or "jpeg") && !hasAlpha) list.Add(("jpg", "JPEG: opens in absolutely everything"));
+                    if (ext is not ("jpg" or "jpeg" or "jfif" or "jif") && !hasAlpha) list.Add(("jpg", "JPEG: opens in absolutely everything"));
                     if (!hasAlpha) list.Add(("guetzli", "JPEG via Guetzli: 20–30% smaller, opens everywhere (very slow)"));
                     break;
 
@@ -343,7 +343,7 @@ namespace OgConverter.Services
             }
 
             // JPEG lossless: drop metadata segments, keep the compressed image data byte-for-byte
-            if (lossless && outExt == "jpg")
+            if (lossless && outExt is "jpg" or "jfif" or "jif")
             {
                 await Task.Run(() => ImageCodec.StripJpegMetadata(src, target));
                 return target;
@@ -362,7 +362,7 @@ namespace OgConverter.Services
 
             switch (outExt)
             {
-                case "jpg" when !lossless:
+                case "jpg" or "jfif" or "jif" when !lossless:
                     await Task.Run(() => ImageCodec.SaveJpeg(ImageCodec.FlattenIfTransparent(image), target, o.Quality, o.StripMetadata ? null : image.Metadata));
                     return target;
 
@@ -475,8 +475,10 @@ namespace OgConverter.Services
                     args.AddRange(new[] { "-c:v", "png", "-compression_level", "9", "-pred", "mixed" });
                     break;
 
-                case "jpg":
+                case "jpg" or "jfif" or "jif":
                     args.AddRange(new[] { "-c:v", "mjpeg", "-q:v", Math.Clamp((int)Math.Round(2 + (100 - o.Quality) * 0.29), 2, 31).ToString(CultureInfo.InvariantCulture), "-pix_fmt", "yuvj420p" });
+                    // .jfif/.jif name no container for FFmpeg: say image2 explicitly
+                    if (outExt is "jfif" or "jif") args.AddRange(new[] { "-f", "image2" });
                     break;
 
                 default:
@@ -1003,7 +1005,7 @@ namespace OgConverter.Services
                         var current = full;
                         int currentSize = longest;
                         bool palette = outExt == "png" && !full.HasPartialAlpha;
-                        bool qualityMatters = palette || outExt is "jpg" or "webp" or "avif" or "jxl";
+                        bool qualityMatters = palette || outExt is "jpg" or "jfif" or "jif" or "webp" or "avif" or "jxl";
 
                         search = new SizeSearch(outExt, longest, Math.Min(longest, 64), palette ? 20 : 35, 100, qualityMatters ? 2 : 0, async (q, size, path) =>
                         {
@@ -1019,7 +1021,7 @@ namespace OgConverter.Services
                             var picture = current;
                             switch (outExt)
                             {
-                                case "jpg":
+                                case "jpg" or "jfif" or "jif":
                                     await Task.Run(() => ImageCodec.SaveJpeg(ImageCodec.FlattenIfTransparent(picture), path, q, o.StripMetadata ? null : full.Metadata));
                                     break;
                                 case "tiff":

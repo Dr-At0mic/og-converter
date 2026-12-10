@@ -476,7 +476,7 @@ namespace OgConverter
                 FileTypeFilter = new[]
                 {
                     new FilePickerFileType("All Files") { Patterns = new[] { "*" } },
-                    new FilePickerFileType("Images") { Patterns = new[] { "*.jpg", "*.jpeg", "*.png", "*.webp" } },
+                    new FilePickerFileType("Images") { Patterns = new[] { "*.jpg", "*.jpeg", "*.jfif", "*.png", "*.webp" } },
                     new FilePickerFileType("Videos") { Patterns = new[] { "*.mp4", "*.mov" } },
                     new FilePickerFileType("Audio") { Patterns = new[] { "*.mp3", "*.wav" } }
                 }

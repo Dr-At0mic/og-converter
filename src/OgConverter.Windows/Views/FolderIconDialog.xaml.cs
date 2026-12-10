@@ -103,7 +103,7 @@ namespace OgConverter.Views
             var dlg = new OpenFileDialog
             {
                 Title = "Choose a picture for the folder",
-                Filter = "Pictures|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.heic;*.heif;*.avif|All files|*.*"
+                Filter = "Pictures|*.png;*.jpg;*.jpeg;*.jfif;*.webp;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.heic;*.heif;*.avif|All files|*.*"
             };
             if (dlg.ShowDialog(this) != true) return;
 
