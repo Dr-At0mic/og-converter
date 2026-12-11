@@ -79,6 +79,29 @@ namespace OgConverter
                 return;
             }
 
+            // A wheel request from Send To, a shortcut, --wheel or files dropped on the exe goes to the running
+            // instance, which keeps its hooks, tray and work; only a launch nobody answered is replaced below.
+            var wheelRequest = Services.WheelForwarder.ParseRequest(e.Args);
+            if (wheelRequest is { } request)
+            {
+                string? missing = null;
+                foreach (string path in request.Paths)
+                {
+                    if (!System.IO.File.Exists(path) && !System.IO.Directory.Exists(path)) { missing = path; break; }
+                }
+                if (missing != null)
+                {
+                    Console.Error.WriteLine($"Not found: {missing}");
+                    Shutdown(2);
+                    return;
+                }
+                if (Services.WheelForwarder.TrySend(request.Paths, request.Mode))
+                {
+                    Shutdown(0);
+                    return;
+                }
+            }
+
             // Replace a previous background instance of this same exe so the new one launches cleanly.
             // Other copies (a different build folder, a running self-test) are left alone.
             var currentProcess = Process.GetCurrentProcess();
@@ -107,15 +130,19 @@ namespace OgConverter
             {
                 Services.UpdateService.CleanupAfterUpdate();
                 Services.InstallService.RefreshUninstallEntryVersion();
+                // Installs made before this version (or by Settings > Install) get the Send To entry too
+                Services.InstallService.EnsureSendToShortcut();
             }
 
             base.OnStartup(e);
 
             var main = new MainWindow { JustInstalled = Array.IndexOf(e.Args, Services.InstallService.JustInstalledArg) >= 0 };
             MainWindow = main;
-            if (Array.IndexOf(e.Args, Services.InstallService.BackgroundArg) >= 0 || Services.PackageService.LaunchedByStartupTask)
+            bool background = Array.IndexOf(e.Args, Services.InstallService.BackgroundArg) >= 0 || Services.PackageService.LaunchedByStartupTask;
+            if (background || wheelRequest != null)
             {
                 // Started with Windows (Run entry, or the Store package's startup task): stay in the tray.
+                // A wheel request also opens without the dashboard; only the wheel itself is wanted.
                 // Hooks and the tray icon need the window handle, not a visible window.
                 main.StartHidden();
             }
@@ -123,6 +150,11 @@ namespace OgConverter
             {
                 main.Show();
             }
+
+            if (wheelRequest is { } shown) main.ShowWheelFor(shown.Paths, shown.Mode);
+
+            // Now that the window exists, take wheel requests from later launches (Send To, --wheel, a second click)
+            Services.WheelForwarder.StartServer(Dispatcher, main.ShowWheelFor);
         }
 
         private static void RunUninstall(bool quiet)

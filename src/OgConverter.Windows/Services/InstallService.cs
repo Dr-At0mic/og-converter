@@ -35,6 +35,10 @@ namespace OgConverter.Services
         private static string DesktopShortcut => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
 
+        /// <summary>Right-click a file or folder → Send To → OG Converter opens the wheel for it.</summary>
+        private static string SendToShortcut => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.SendTo), AppName + ".lnk");
+
         public static string? CurrentExePath => Environment.ProcessPath;
 
         public static bool IsInstalled => File.Exists(InstalledExePath);
@@ -125,6 +129,7 @@ namespace OgConverter.Services
 
             CreateShortcut(StartMenuShortcut, InstalledExePath);
             if (desktopShortcut) CreateShortcut(DesktopShortcut, InstalledExePath);
+            CreateShortcut(SendToShortcut, InstalledExePath, WheelForwarder.WheelArg);
             RegisterUninstallEntry();
             SetStartWithWindows(startWithWindows);
         }
@@ -143,6 +148,7 @@ namespace OgConverter.Services
             SetStartWithWindows(false);
             TryDelete(StartMenuShortcut);
             TryDelete(DesktopShortcut);
+            TryDelete(SendToShortcut);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
 
             if (!Directory.Exists(InstallDirectory)) return;
@@ -193,6 +199,23 @@ namespace OgConverter.Services
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
         }
 
+        /// <summary>
+        /// Adds the Send To entry to an install made by a version that didn't have one, or after the user deleted it.
+        /// It points at the installed copy, so a moved or updated install repairs itself on the next start.
+        /// </summary>
+        public static void EnsureSendToShortcut()
+        {
+            if (!IsRunningInstalled) return;
+            try
+            {
+                CreateShortcut(SendToShortcut, InstalledExePath, WheelForwarder.WheelArg);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+                // An optional menu entry: a locked or missing Send To folder must never stop the app from starting
+            }
+        }
+
         /// <summary>The installed copy may be running in the tray and holding its exe open.</summary>
         private static void StopInstalledInstances()
         {
@@ -227,7 +250,7 @@ namespace OgConverter.Services
             }
         }
 
-        private static void CreateShortcut(string path, string target)
+        private static void CreateShortcut(string path, string target, string? arguments = null)
         {
             Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
             if (shellType == null) return;
@@ -240,6 +263,8 @@ namespace OgConverter.Services
                 link.WorkingDirectory = Path.GetDirectoryName(target);
                 link.IconLocation = target + ",0";
                 link.Description = "Drag a file, tap a key, convert";
+                // Send To appends the selected file to these (--wheel), so the wheel opens without a drag
+                if (!string.IsNullOrEmpty(arguments)) link.Arguments = arguments;
                 link.Save();
                 Marshal.FinalReleaseComObject(link);
             }

@@ -55,7 +55,6 @@ Every log file **must** use the following structure:
 ---
 date: "YYYY-MM-DD HH:mm:ss"
 agent: "antigravity | claudecode | codex | cursor | other"
-model: "<Exact or human-readable model, e.g., Gemini 3.8 Flash, Claude 3.7 Sonnet, GPT-4o>"
 session_type: "planning | scaffolding | feature | bugfix | refactor | documentation"
 status: "completed | in_progress | blocked"
 sprint: "Milestone / Sprint name (or N/A)"
@@ -111,3 +110,4 @@ Specific instructions for the next agent picking up this repo:
 3. **Capture User Decisions**: Whenever the user resolves an open question, log the exact decision under "Key Decisions & Rationales".
 4. **Log Blockers Honestly**: If a build fails or an instruction was ambiguous, document it in Section 6 so the next agent doesn't repeat the error.
 5. **No Placeholders in Logs**: Write concrete details; do not leave `<fill in>` markers in completed logs.
+6. **No Model Names**: Record the tool under `agent` (e.g. `claudecode`, `opencode`), but not the model or variant name. Logs are committed and public.
