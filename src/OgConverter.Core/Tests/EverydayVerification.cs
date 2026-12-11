@@ -196,11 +196,17 @@ namespace OgConverter.Tests
             Directory.CreateDirectory(Path.Combine(content, "sub"));
             File.WriteAllText(Path.Combine(content, "a.txt"), "alpha");
             File.WriteAllText(Path.Combine(content, "sub", "b.txt"), "bravo");
-            // libarchive's tar (tar.exe in Windows, bsdtar elsewhere) writes every kind from the file name
+            // libarchive's tar (tar.exe in Windows, bsdtar elsewhere) writes these kinds from the file name, but only
+            // when it was built with the codec: without one it exits 0 and writes a plain tar anyway
             string? tar = ArchiveService.BsdTarPath;
 
+            var kinds = new System.Collections.Generic.List<string> { "pack.7z", "pack.tar" };
+            if (tar != null && ArchiveService.BsdTarHas("zlib")) kinds.Add("pack.tar.gz");
+            if (tar != null && ArchiveService.BsdTarHas("bz2lib")) kinds.Add("pack.tar.bz2");
+            if (tar != null && ArchiveService.BsdTarHas("liblzma")) kinds.Add("pack.tar.xz");
+
             var made = new System.Collections.Generic.List<string>();
-            foreach (string name in new[] { "pack.7z", "pack.tar.gz", "pack.tar", "pack.tar.bz2", "pack.tar.xz" })
+            foreach (string name in kinds)
             {
                 if (tar == null) break;
                 string path = Path.Combine(dir, name);
@@ -313,7 +319,13 @@ namespace OgConverter.Tests
                 doc.Save(pdf);
             }
             await PdfRenderService.RenderPagesToPngAsync(pdf, (_, _) => path);
-            File.Delete(pdf);
+            // Windows' PDF renderer can hold the file until its wrapper is collected. This is temp cleanup only, so
+            // give it a moment and let the temp folder's best-effort delete have the rest.
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                try { File.Delete(pdf); break; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { await Task.Delay(100); }
+            }
             return File.Exists(path);
         }
     }

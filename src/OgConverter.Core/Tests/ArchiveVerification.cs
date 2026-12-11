@@ -188,6 +188,9 @@ namespace OgConverter.Tests
             if (ArchiveService.BsdTarPath == null || format is "lz4" or "tar.lz4" or "br" or "tar.br" or "gz" or "bz2" or "xz" or "zst" or "lz" or "rar") return;
             if (format is "tar.xz" or "tar.lz" && !ArchiveService.BsdTarHas("liblzma")) return;
             if (format == "tar.zst" && !ArchiveService.BsdTarHas("libzstd")) return;
+            if (format == "tar.bz2" && !ArchiveService.BsdTarHas("bz2lib")) return;
+            // The self-test packs 7z with its default method (LZMA2); tar.exe builds without liblzma can't read it
+            if (format == "7z" && !ArchiveService.BsdTarCan7z("lzma2")) return;
             var psi = new ProcessStartInfo(ArchiveService.BsdTarPath, $"-tf \"{archive}\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
             using var p = Process.Start(psi)!;
             p.StandardOutput.ReadToEnd();
