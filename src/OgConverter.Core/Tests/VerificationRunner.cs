@@ -67,6 +67,7 @@ namespace OgConverter.Tests
                     }
                     if (Array.IndexOf(only, "compression") >= 0) await CompressionVerification.RunAsync(quick, quickSettings, tempDir);
                     if (Array.IndexOf(only, "edit") >= 0) await EditVerification.RunAsync(quick, quickSettings, tempDir, testPng, platform);
+                    if (Array.IndexOf(only, "background") >= 0) await BackgroundRemovalVerification.RunAsync(quick, quickSettings, tempDir);
                     if (Array.IndexOf(only, "markdown") >= 0) await MarkdownVerification.RunAsync(quick, quickSettings, tempDir, testPng);
                     if (Array.IndexOf(only, "everyday") >= 0) await EverydayVerification.RunAsync(quick, quickSettings, tempDir, platform);
                     if (Array.IndexOf(only, "archive") >= 0) await ArchiveVerification.RunAsync(quick, quickSettings, tempDir, testPng);
@@ -262,6 +263,7 @@ namespace OgConverter.Tests
                 await ArchiveVerification.RunAsync(engine, settings, tempDir, testPng);
                 await CompressionVerification.RunAsync(engine, settings, tempDir);
                 await EditVerification.RunAsync(engine, settings, tempDir, testPng, platform);
+                await BackgroundRemovalVerification.RunAsync(engine, settings, tempDir);
                 await RunOrSkipAsync("drag sources", platform.DragDrop, f => { f(tempDir); return Task.CompletedTask; });
                 await RunOrSkipAsync("wheel requests", platform.WheelRequests, f => { f(); return Task.CompletedTask; });
                 await MarkdownVerification.RunAsync(engine, settings, tempDir, testPng);

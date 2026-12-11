@@ -7,6 +7,9 @@ Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fail
 
 ## [Unreleased]
 
+- **Remove Background for pictures**: the Tools wheel now cuts the subject out of a photo and saves a transparent
+  `name_no_bg.png` at the original size. A small U2-Netp model and ONNX Runtime run entirely on this PC — offline, no
+  upload, no extra download — with soft alpha for hair and edges.
 - **Send To and the wheel from a shortcut**: right-click one or more files (or a folder) in Explorer and choose **Send To › OG Converter** to
   open the wheel for the whole selection, with no drag. `og-converter.exe --wheel <path>... [--mode convert|tools|actions]` and dropping files on
   the exe do the same. A second launch hands the paths to the running copy over a private pipe and exits (0 sent, 2 path not
