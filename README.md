@@ -42,7 +42,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 - **Zero-Click Drag & Drop**: Drag a file from File Explorer, the Desktop or your **code editor's file tree** (VS Code, Cursor, Windsurf, Antigravity), tap a modifier key, and the radial wheel appears right at your cursor.
 - **Three wheels, rebindable keys** (**Shift**, **Ctrl**, **Alt**, **Win**, **Space**):
   - `⇧ Shift`: **Convert**: images (incl. iPhone **HEIC** and **SVG**), video, audio, PDF, Word/Excel/PowerPoint, OpenDocument, Markdown/README, **web pages (HTML → PDF or a full-page picture)**, archives (ZIP, 7z, RAR, TAR, GZ…).
-  - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Extract Text (OCR)**, video **Snapshot**, resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
+  - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Remove Background** (on-device cutout), **Extract Text (OCR)**, video **Snapshot**, resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
   - `Alt`: **Actions**: Copy Path, Show in Explorer, Terminal, SHA-256, Duplicate, **Archive** (ZIP, 7z, RAR, tar.gz, tar.zst, ISO…), Base64, Protect/Unlock, plus **Copy Image** / **Wallpaper** for pictures, **Copy Text** for text and code files, and **Unblock** for downloaded files. Work on folders too, which also get **Folder Icon**.
   - `Esc`: cancel the wheel at any time.
 - **Batches**: drag several files at once and the option you pick runs on all of them, a few at a time so the PC stays responsive, with one progress notification, a summary at the end, and Cancel for one file or the whole batch (Windows; the Linux beta still takes one file per drag).
@@ -73,7 +73,7 @@ Change the file's format. For a PDF: Word, PNG, JPG, WebP, TIFF, or plain text. 
 ![Convert wheel (Shift) on a PDF](Assets/public/og-short-cut-convert.png)
 
 ### `Ctrl`: Tools
-Edit or optimize the file. For a PDF: Compress, Split / Extract, Merge, Rotate, Cover Image, Remove Metadata, Protect. For an image: Compress, Crop, Half Size, Grayscale, Remove EXIF. For a video: Compress, Trim, Crop, Mute, 720p, First 10s.
+Edit or optimize the file. For a PDF: Compress, Split / Extract, Merge, Rotate, Cover Image, Remove Metadata, Protect. For an image: Compress, Crop, Half Size, Grayscale, Remove EXIF, Remove Background. For a video: Compress, Trim, Crop, Mute, 720p, First 10s.
 
 ![Tools wheel (Ctrl) on a PDF](Assets/public/og-short-cut-tools.png)
 
@@ -193,6 +193,22 @@ brings back the standard folder.
 - Saved as `name_trim_1m05s-1m30s.mp4`.
 
 Both need **FFmpeg** for video. Image crop works without it, except saving WebP/AVIF in their own format (they're saved as PNG instead).
+
+---
+
+## Remove Background
+
+Drag a picture, tap **Ctrl** and choose **Remove Background** on the Tools wheel. The main subject stays, the rest becomes
+transparent, and the result is saved next to the original as `name_no_bg.png` at the same size.
+
+- **On this PC, offline**: a small segmentation model (U2-Netp) is built into OG Converter and runs on the CPU through
+  ONNX Runtime. Nothing is uploaded and there is nothing to install or download.
+- Works on photos, people, pets, products and illustrations. One salient subject is kept; busy group photos and very
+  fine hair may need touch-up in an editor. Soft edges keep partial transparency, so the cutout drops cleanly onto any
+  background.
+- HEIC/HEIF photos work on Windows (the system codec reads them) and the cutout is a PNG, which every app accepts.
+  Animated GIFs are cut on their first frame.
+- Takes a second or two per picture and about 200 MB of memory while it runs. The original file is never changed.
 
 ---
 
@@ -356,7 +372,7 @@ dotnet run --project src\OgConverter.Windows
 
 ### Install, start with Windows, uninstall
 The downloaded exe runs without installing. To install, use **Settings › System › Install** (or the banner on Home): it copies OG Converter to
-`%LocalAppData%\Programs\OG Converter` (fixed; it can't be changed. To keep it somewhere else, skip installing and run the exe from any folder you like), adds a Start menu entry and an entry in Windows Settings › Apps, and turns on **Start with Windows**
+`%LocalAppData%\Programs\OG Converter` (fixed; it can't be changed. To keep it somewhere else, skip installing and run the exe from any folder you like), adds a Start menu entry, a **Send To** entry (right-click a file or folder → Send To → OG Converter opens the wheel for it) and an entry in Windows Settings › Apps, and turns on **Start with Windows**
 (starts in the tray via `og-converter.exe --background`; toggle it in Settings › System). Uninstall from Settings › System or Windows Settings › Apps;
 settings and templates in `%AppData%\OGConverter` are kept.
 
@@ -396,6 +412,21 @@ og-converter.exe --convert clip.mp4 tool_snapshot      # Tools options by id
 og-converter.exe --convert report.html                 # list what this file can do
 ```
 Uses your saved settings (output folder, overwrite). Exit code 0 on success, 1 on failure, 2 for a bad choice.
+
+### Open the wheel from the command line, Send To, or a drop on the exe
+```powershell
+og-converter.exe --wheel "D:\photo.png"                # the Convert wheel, at the mouse
+og-converter.exe --wheel a.png b.png                   # one wheel for the whole selection
+og-converter.exe --wheel "D:\photos" --mode actions    # a folder: the Actions wheel
+og-converter.exe --wheel clip.mp4 --mode tools         # any wheel
+og-converter.exe "D:\photo.png"                        # a bare path does the same (drag onto the exe)
+```
+If OG Converter is already running (including in the tray), the new launch hands the files to it over a private pipe and
+exits 0, so the running copy keeps its hooks, tray and work. Exit code 2 means a path doesn't exist. `--mode` accepts
+`convert` (default), `tools` and `actions`; folders always open Actions.
+
+The installer also adds a **Send To** entry: right-click one or more files or a folder in Explorer, choose
+**Send To › OG Converter**, and the wheel opens at the mouse for the whole selection.
 
 ### Publish a Release Build (single self-contained `.exe`)
 ```powershell
@@ -627,5 +658,5 @@ Licensed under the [GNU General Public License v3.0](LICENSE).
 [SharpCompress](https://github.com/adamhathcock/sharpcompress), [ZstdSharp](https://github.com/oleg-st/ZstdSharp),
 [K4os.Compression.LZ4](https://github.com/MiloszKrajewski/K4os.Compression.LZ4), [PDFsharp](https://github.com/empira/PDFsharp) 6.2.4 and
 [Konscious Argon2](https://github.com/kmaragon/Konscious.Security.Cryptography) (MIT), [Markdig](https://github.com/xoofx/markdig) (BSD-2-Clause)
-and [PdfPig](https://github.com/UglyToad/PdfPig) (Apache 2.0). Folder icon symbols: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT). Installed or downloaded only when you ask:
+and [PdfPig](https://github.com/UglyToad/PdfPig) (Apache 2.0), [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and the **U2-Netp** segmentation model (Apache 2.0; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Folder icon symbols: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT). Installed or downloaded only when you ask:
 FFmpeg (LGPL/GPL), LibreOffice (MPL), 7-Zip (LGPL), WinRAR (proprietary shareware) and Guetzli (Apache 2.0).

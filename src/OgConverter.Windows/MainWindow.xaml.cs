@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -732,6 +733,36 @@ namespace OgConverter
         {
             new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
         }
+
+        /// <summary>
+        /// Opens the wheel for files or folders handed over by a later launch (Send To, a shortcut,
+        /// <c>--wheel</c>, files dropped on the exe), at the mouse, like a drag-and-tap would.
+        /// </summary>
+        public void ShowWheelFor(IReadOnlyList<string> paths, WheelMode mode)
+        {
+            if (paths.Count == 0) return;
+            if (_overlay.IsVisible) _overlay.Dismiss();
+            // A selection of folders only has the Actions wheel; --mode convert on folders still does something sensible
+            if (mode == WheelMode.Convert && paths.All(Directory.Exists)) mode = WheelMode.Actions;
+            _overlay.ShowAt(CursorScreenPoint(), mode, paths);
+        }
+
+        private static Point CursorScreenPoint()
+        {
+            if (GetCursorPos(out CursorPoint p)) return new Point(p.X, p.Y);
+            // No pointer (lock screen, remote session): open in the middle of the primary screen
+            return new Point(SystemParameters.PrimaryScreenWidth / 2, SystemParameters.PrimaryScreenHeight / 2);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CursorPoint
+        {
+            public int X;
+            public int Y;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out CursorPoint point);
 
         private void OnMinimizeToTrayClick(object sender, RoutedEventArgs e)
         {

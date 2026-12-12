@@ -32,6 +32,8 @@ namespace OgConverter.Tests
         public Func<(bool Image, bool File)>? ReadClipboardImageAndFile { get; init; }
         /// <summary>Marks a file as downloaded from the internet, the way browsers do. (path)</summary>
         public Action<string>? MarkAsDownloaded { get; init; }
+        /// <summary>The wheel request understood from a command line, Send To or a drop on the exe.</summary>
+        public Action? WheelRequests { get; init; }
     }
 
     public static class VerificationRunner
@@ -65,6 +67,7 @@ namespace OgConverter.Tests
                     }
                     if (Array.IndexOf(only, "compression") >= 0) await CompressionVerification.RunAsync(quick, quickSettings, tempDir);
                     if (Array.IndexOf(only, "edit") >= 0) await EditVerification.RunAsync(quick, quickSettings, tempDir, testPng, platform);
+                    if (Array.IndexOf(only, "background") >= 0) await BackgroundRemovalVerification.RunAsync(quick, quickSettings, tempDir);
                     if (Array.IndexOf(only, "markdown") >= 0) await MarkdownVerification.RunAsync(quick, quickSettings, tempDir, testPng);
                     if (Array.IndexOf(only, "everyday") >= 0) await EverydayVerification.RunAsync(quick, quickSettings, tempDir, platform);
                     if (Array.IndexOf(only, "archive") >= 0) await ArchiveVerification.RunAsync(quick, quickSettings, tempDir, testPng);
@@ -75,6 +78,11 @@ namespace OgConverter.Tests
                         string pdf = Path.Combine(tempDir, "protect_input.pdf");
                         CreateDummyPdf(pdf, pageCount: 2);
                         await ProtectionVerification.RunAsync(quick, quickSettings, tempDir, pdf);
+                    }
+                    if (Array.IndexOf(only, "wheel") >= 0)
+                    {
+                        Console.WriteLine("[24] Wheel requests");
+                        await RunOrSkipAsync("wheel requests", platform.WheelRequests, f => { f(); return Task.CompletedTask; });
                     }
                     Console.WriteLine("=== SELECTED VERIFICATION TESTS PASSED ===");
                     return;
@@ -255,7 +263,9 @@ namespace OgConverter.Tests
                 await ArchiveVerification.RunAsync(engine, settings, tempDir, testPng);
                 await CompressionVerification.RunAsync(engine, settings, tempDir);
                 await EditVerification.RunAsync(engine, settings, tempDir, testPng, platform);
+                await BackgroundRemovalVerification.RunAsync(engine, settings, tempDir);
                 await RunOrSkipAsync("drag sources", platform.DragDrop, f => { f(tempDir); return Task.CompletedTask; });
+                await RunOrSkipAsync("wheel requests", platform.WheelRequests, f => { f(); return Task.CompletedTask; });
                 await MarkdownVerification.RunAsync(engine, settings, tempDir, testPng);
                 await EverydayVerification.RunAsync(engine, settings, tempDir, platform);
                 await BatchVerification.RunAsync(engine, settings, tempDir);

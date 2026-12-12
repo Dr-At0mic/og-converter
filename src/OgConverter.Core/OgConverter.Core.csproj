@@ -25,6 +25,8 @@
     <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
     <PackageReference Include="Markdig" Version="1.4.1" />
+    <!-- MIT. Runs the bundled U2-Netp model for Remove Background on the CPU, offline. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
     <!-- Pinned: 6.2.4 is the last MIT release. 6.5.0+ is AGPL-3.0 and requires a license key. Do not upgrade. -->
     <PackageReference Include="PDFsharp" Version="[6.2.4]" />
@@ -36,6 +38,11 @@
     -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
     <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- U2-Netp salient-object segmentation (Apache-2.0, see THIRD-PARTY-NOTICES.md); embedded so the release stays one exe -->
+    <EmbeddedResource Include="Assets\u2netp.onnx" LogicalName="OgConverter.Assets.u2netp.onnx" />
   </ItemGroup>
 
 </Project>

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
+using OgConverter.Models;
 using OgConverter.Services;
 using OgConverter.Views;
 
@@ -13,6 +14,7 @@ namespace OgConverter.Tests
         public static PlatformSelfTests Suites { get; } = new()
         {
             DragDrop = DragDropVerification.Run,
+            WheelRequests = CheckWheelRequests,
             EditDialogs = CheckTrimTimes,
             CreateHeaderBackgroundDocx = OfficeFixtures.CreateHeaderBackgroundDocx,
             // LibreOffice can convert a deck, but only PowerPoint makes the test deck here
@@ -42,6 +44,86 @@ namespace OgConverter.Tests
             }
             if (TrimDialog.TryParseTime("abc", out _)) throw new Exception("Invalid time accepted");
         }
+
+        /// <summary>
+        /// What Send To, a shortcut and a drop on the exe hand over: <c>--wheel &lt;path&gt;...</c> with an optional
+        /// mode, bare paths, folders, a missing path (the app turns that into exit code 2), and nothing at all.
+        /// </summary>
+        private static void CheckWheelRequests()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "og-wheel-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                string one = Path.Combine(tempDir, "one.png");
+                string two = Path.Combine(tempDir, "two.png");
+                string folder = Path.Combine(tempDir, "folder");
+                File.WriteAllText(one, "x");
+                File.WriteAllText(two, "x");
+                Directory.CreateDirectory(folder);
+
+                var single = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, one });
+                if (single is not { } s || s.Paths.Count != 1 || !SamePath(s.Paths[0], one) || s.Mode != WheelMode.Convert)
+                    throw new Exception("--wheel with one file should open the convert wheel for that file");
+
+                // Send To appends every selected file after the shortcut's argument
+                var many = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, one, two });
+                if (many is not { } m || m.Paths.Count != 2 || !SamePath(m.Paths[0], one) || !SamePath(m.Paths[1], two))
+                    throw new Exception("--wheel should accept every selected file, not just the first");
+
+                // The mode may come before or after the paths
+                foreach (var args in new[]
+                {
+                    new[] { WheelForwarder.WheelArg, WheelForwarder.ModeArg, "tools", one, two },
+                    new[] { WheelForwarder.WheelArg, one, two, WheelForwarder.ModeArg, "tools" }
+                })
+                {
+                    var tools = WheelForwarder.ParseRequest(args);
+                    if (tools is not { } t || t.Paths.Count != 2 || t.Mode != WheelMode.Tools)
+                        throw new Exception($"--mode tools not understood in: {string.Join(" ", args)}");
+                }
+
+                // Dropping files on the exe passes bare paths, without --wheel
+                var bare = WheelForwarder.ParseRequest(new[] { one });
+                if (bare is not { } b || b.Paths.Count != 1 || b.Mode != WheelMode.Convert)
+                    throw new Exception("A bare file path should open the convert wheel");
+
+                // Folders only have the Actions wheel; a mixed selection stays on Convert
+                var onlyFolders = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, folder });
+                if (onlyFolders is not { } f || f.Mode != WheelMode.Actions)
+                    throw new Exception("A folder should open the Actions wheel");
+                var mixed = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, one, folder });
+                if (mixed is not { } x || x.Mode != WheelMode.Convert)
+                    throw new Exception("A file and a folder together should keep the Convert wheel");
+
+                // A missing path is kept for --wheel so the app can report it; bare paths must exist to count
+                string missingPath = Path.Combine(tempDir, "gone.png");
+                var missing = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, missingPath });
+                if (missing is not { } mm || mm.Paths.Count != 1 || !SamePath(mm.Paths[0], missingPath))
+                    throw new Exception("--wheel should keep a missing path for the app to report");
+                if (WheelForwarder.ParseRequest(new[] { missingPath }) != null)
+                    throw new Exception("A bare missing path is not a wheel request");
+
+                // The same file twice (Send To can append a duplicate) opens the wheel once
+                var duplicate = WheelForwarder.ParseRequest(new[] { WheelForwarder.WheelArg, one, one });
+                if (duplicate is not { } d || d.Paths.Count != 1)
+                    throw new Exception("A repeated path should be listed once");
+
+                // Nothing to show: no arguments, options only, or --wheel with nothing after it
+                foreach (var args in new[] { Array.Empty<string>(), new[] { "--background" }, new[] { WheelForwarder.WheelArg } })
+                {
+                    if (WheelForwarder.ParseRequest(args) != null)
+                        throw new Exception($"Not a wheel request: {string.Join(" ", args)}");
+                }
+            }
+            finally
+            {
+                try { Directory.Delete(tempDir, true); } catch (IOException) { }
+            }
+        }
+
+        private static bool SamePath(string left, string right) =>
+            string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
 
         /// <summary>HEIC through Windows' own encoder (HEIF + HEVC extensions); false when they aren't installed.</summary>
         private static async Task<bool> TryWriteHeicAsync(string path)
