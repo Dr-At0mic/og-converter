@@ -22,6 +22,8 @@ namespace OgConverter.Services
         private const string ExeName = "og-converter.exe";
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "OGConverter";
+        /// <summary>Set in the uninstall key once the Send To entry was added, so deleting the entry sticks.</summary>
+        private const string SendToAddedValue = "SendToAdded";
         private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\OGConverter";
 
         public static string InstallDirectory { get; } = Path.Combine(
@@ -34,6 +36,10 @@ namespace OgConverter.Services
 
         private static string DesktopShortcut => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
+
+        /// <summary>Right-click a file or folder → Send To → OG Converter opens the wheel for it.</summary>
+        private static string SendToShortcut => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.SendTo), AppName + ".lnk");
 
         public static string? CurrentExePath => Environment.ProcessPath;
 
@@ -125,6 +131,7 @@ namespace OgConverter.Services
 
             CreateShortcut(StartMenuShortcut, InstalledExePath);
             if (desktopShortcut) CreateShortcut(DesktopShortcut, InstalledExePath);
+            CreateShortcut(SendToShortcut, InstalledExePath, WheelForwarder.WheelArg);
             RegisterUninstallEntry();
             SetStartWithWindows(startWithWindows);
         }
@@ -143,6 +150,7 @@ namespace OgConverter.Services
             SetStartWithWindows(false);
             TryDelete(StartMenuShortcut);
             TryDelete(DesktopShortcut);
+            TryDelete(SendToShortcut);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
 
             if (!Directory.Exists(InstallDirectory)) return;
@@ -174,6 +182,7 @@ namespace OgConverter.Services
             key.SetValue("InstallLocation", InstallDirectory);
             key.SetValue("UninstallString", $"\"{InstalledExePath}\" {UninstallArg}");
             key.SetValue("QuietUninstallString", $"\"{InstalledExePath}\" {UninstallArg} --quiet");
+            key.SetValue(SendToAddedValue, 1, RegistryValueKind.DWord);
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
@@ -191,6 +200,26 @@ namespace OgConverter.Services
                 if (key != null && key.GetValue("DisplayVersion") as string != CurrentVersion) key.SetValue("DisplayVersion", CurrentVersion);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
+        }
+
+        /// <summary>
+        /// Adds the Send To entry, once, to an install made by a version that didn't have one. If the user deletes the
+        /// entry later, it stays deleted.
+        /// </summary>
+        public static void EnsureSendToShortcut()
+        {
+            if (!IsRunningInstalled) return;
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(UninstallKeyPath, writable: true);
+                if (key == null || key.GetValue(SendToAddedValue) != null) return;
+                CreateShortcut(SendToShortcut, InstalledExePath, WheelForwarder.WheelArg);
+                key.SetValue(SendToAddedValue, 1, RegistryValueKind.DWord);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+                // An optional menu entry: a locked or missing Send To folder must never stop the app from starting
+            }
         }
 
         /// <summary>The installed copy may be running in the tray and holding its exe open.</summary>
@@ -227,7 +256,7 @@ namespace OgConverter.Services
             }
         }
 
-        private static void CreateShortcut(string path, string target)
+        private static void CreateShortcut(string path, string target, string? arguments = null)
         {
             Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
             if (shellType == null) return;
@@ -240,6 +269,8 @@ namespace OgConverter.Services
                 link.WorkingDirectory = Path.GetDirectoryName(target);
                 link.IconLocation = target + ",0";
                 link.Description = "Drag a file, tap a key, convert";
+                // Send To appends the selected file to these (--wheel), so the wheel opens without a drag
+                if (!string.IsNullOrEmpty(arguments)) link.Arguments = arguments;
                 link.Save();
                 Marshal.FinalReleaseComObject(link);
             }

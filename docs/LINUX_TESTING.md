@@ -84,6 +84,8 @@ A full run takes several minutes, so run it with `run_in_background`. If you bui
 
 Known issue: `wl-copy` can hang when the GNOME session is idle or locked, and then the full run stops at the Base64 test (documents section). Run single sections, or ask the user to wake the VM.
 
+Known issue: the folder icon section fails with "gio set failed" when the temp folder is `/tmp`, because the VM mounts it as tmpfs and GNOME can't store metadata there. Run the test with `TMPDIR` set to a folder in the home directory (e.g. `mkdir -p ~/ogtmp; export TMPDIR=~/ogtmp`).
+
 The Linux test doesn't replace the Windows test. Every change still needs the Windows `og-converter.exe --test` (see `AGENTS.md`).
 
 ## 5. Run the GUI from SSH

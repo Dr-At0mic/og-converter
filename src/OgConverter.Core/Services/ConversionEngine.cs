@@ -444,6 +444,15 @@ namespace OgConverter.Services
                 return;
             }
 
+            // Remove Background: the subject stays, the rest becomes transparent (always a PNG)
+            if (job.Option.Id == BackgroundRemovalService.ToolId)
+            {
+                job.TargetFormat = "PNG";
+                job.TargetPath = await BackgroundRemovalService.RemoveAsync(job.SourcePath,
+                    (ext, suffix) => GetTargetFilePath(job.SourcePath, ext, settings, suffix), progress);
+                return;
+            }
+
             // Crop: images and videos (the area comes from the Crop dialog)
             if (job.Option.Id == "tool_crop")
             {

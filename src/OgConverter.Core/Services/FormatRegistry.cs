@@ -273,6 +273,7 @@ namespace OgConverter.Services
             {
                 case FileCategory.Image when currentExt is "HEIC" or "HEIF":
                     // Windows can read HEIC photos but not write them: edits go through the Convert wheel (JPG, PNG…)
+                    list.Add(new WheelItem { Id = BackgroundRemovalService.ToolId, Title = "Remove Background", Description = "Cut out the subject and save a transparent PNG", IconGlyph = "\uE75C", Mode = WheelMode.Tools });
                     AddOcr(list);
                     break;
 
@@ -288,6 +289,7 @@ namespace OgConverter.Services
                     list.Add(new WheelItem { Id = "tool_grayscale", Title = "Grayscale", Description = "Remove color saturation", IconGlyph = "\uE790", Mode = WheelMode.Tools });
                     list.Add(new WheelItem { Id = "tool_strip_meta", Title = "Remove EXIF", Description = "Remove GPS and camera metadata for privacy", IconGlyph = "\uEA18", Mode = WheelMode.Tools });
                     list.Add(new WheelItem { Id = "tool_rotate", Title = "Rotate 90°", Description = "Turn the picture clockwise", IconGlyph = "\uE7AD", Mode = WheelMode.Tools });
+                    list.Add(new WheelItem { Id = BackgroundRemovalService.ToolId, Title = "Remove Background", Description = "Cut out the subject and save a transparent PNG", IconGlyph = "\uE75C", Mode = WheelMode.Tools });
                     AddOcr(list);
                     break;
 
