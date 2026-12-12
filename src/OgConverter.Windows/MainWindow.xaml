@@ -880,7 +880,7 @@
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8" Text="Low-level keyboard and mouse hooks for the drag gesture" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8" Text="Explorer shell automation to find the dragged file" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8" Text="Uses FFmpeg, Office or LibreOffice, and Edge if they're on your PC. It only installs them when you ask." />
-                                <TextBlock Style="{StaticResource Caption}" Text="Windows today. A Linux version is on the way." />
+                                <TextBlock Style="{StaticResource Caption}" Text="Also available for Linux (beta)." />
                             </StackPanel>
                         </Border>
 
