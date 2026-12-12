@@ -208,7 +208,8 @@ transparent, and the result is saved next to the original as `name_no_bg.png` at
   background.
 - HEIC/HEIF photos work on Windows (the system codec reads them) and the cutout is a PNG, which every app accepts.
   Animated GIFs are cut on their first frame.
-- Takes a second or two per picture and about 200 MB of memory while it runs. The original file is never changed.
+- Takes from under a second to about 10 seconds for a 4K photo on a slow PC, and up to about 500 MB of memory while it runs,
+  released afterwards. Areas that were already transparent stay transparent. The original file is never changed.
 
 ---
 

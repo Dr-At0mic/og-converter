@@ -101,7 +101,8 @@ namespace OgConverter.Services
         /// <summary>Hands the request to the running instance. False when no instance answered (start one instead).</summary>
         public static bool TrySend(IReadOnlyList<string> paths, WheelMode mode)
         {
-            if (paths.Count == 0) return false;
+            // Waiting for an answer takes seconds, so only do it when there's a copy that could give one
+            if (paths.Count == 0 || !IsAnotherCopyRunning()) return false;
             for (int attempt = 0; attempt < ConnectAttempts; attempt++)
             {
                 try
@@ -117,6 +118,25 @@ namespace OgConverter.Services
                 catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException) { }
 
                 Thread.Sleep(RetryDelayMs);
+            }
+            return false;
+        }
+
+        /// <summary>Whether another process of this same exe is running (it may still be starting, with no pipe yet).</summary>
+        private static bool IsAnotherCopyRunning()
+        {
+            using var current = Process.GetCurrentProcess();
+            foreach (var process in Process.GetProcessesByName(current.ProcessName))
+            {
+                using (process)
+                {
+                    if (process.Id == current.Id) continue;
+                    try
+                    {
+                        if (string.Equals(process.MainModule?.FileName, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)) return true;
+                    }
+                    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { } // elevated, or just exited
+                }
             }
             return false;
         }

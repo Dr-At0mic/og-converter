@@ -22,6 +22,8 @@ namespace OgConverter.Services
         private const string ExeName = "og-converter.exe";
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "OGConverter";
+        /// <summary>Set in the uninstall key once the Send To entry was added, so deleting the entry sticks.</summary>
+        private const string SendToAddedValue = "SendToAdded";
         private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\OGConverter";
 
         public static string InstallDirectory { get; } = Path.Combine(
@@ -180,6 +182,7 @@ namespace OgConverter.Services
             key.SetValue("InstallLocation", InstallDirectory);
             key.SetValue("UninstallString", $"\"{InstalledExePath}\" {UninstallArg}");
             key.SetValue("QuietUninstallString", $"\"{InstalledExePath}\" {UninstallArg} --quiet");
+            key.SetValue(SendToAddedValue, 1, RegistryValueKind.DWord);
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
@@ -200,17 +203,20 @@ namespace OgConverter.Services
         }
 
         /// <summary>
-        /// Adds the Send To entry to an install made by a version that didn't have one, or after the user deleted it.
-        /// It points at the installed copy, so a moved or updated install repairs itself on the next start.
+        /// Adds the Send To entry, once, to an install made by a version that didn't have one. If the user deletes the
+        /// entry later, it stays deleted.
         /// </summary>
         public static void EnsureSendToShortcut()
         {
             if (!IsRunningInstalled) return;
             try
             {
+                using var key = Registry.CurrentUser.OpenSubKey(UninstallKeyPath, writable: true);
+                if (key == null || key.GetValue(SendToAddedValue) != null) return;
                 CreateShortcut(SendToShortcut, InstalledExePath, WheelForwarder.WheelArg);
+                key.SetValue(SendToAddedValue, 1, RegistryValueKind.DWord);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
             {
                 // An optional menu entry: a locked or missing Send To folder must never stop the app from starting
             }

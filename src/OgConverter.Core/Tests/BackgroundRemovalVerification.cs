@@ -65,12 +65,24 @@ namespace OgConverter.Tests
             if (max < 224) throw new Exception($"The subject is see-through (maximum alpha {max})");
             if (centre <= corner + 100) throw new Exception("The cutout doesn't separate subject from background");
 
+            // Parts that were already transparent stay that way, even inside the subject
+            string holed = Path.Combine(tempDir, "cutout_hole.png");
+            CreateSubject(holed, hole: true);
+            var holeJob = await engine.ExecuteAsync(holed, item, settings);
+            if (!holeJob.IsSuccess) throw new Exception($"Background removal failed on a transparent picture: {holeJob.ErrorMessage}");
+            var holeResult = Platform.Images.ToBgra((ImageCodec.TryLoad(holeJob.TargetPath, applyOrientation: false, maxDimension: 0)
+                ?? throw new Exception("The cutout of a transparent picture can't be read")).Bitmap);
+            int holeAlpha = holeResult.Pixels[(80 * holeResult.Width + 120) * 4 + 3], besideHole = holeResult.Pixels[(80 * holeResult.Width + 70) * 4 + 3];
+            Console.WriteLine($"     Transparent picture: hole alpha {holeAlpha}, subject alpha {besideHole}");
+            if (holeAlpha != 0) throw new Exception($"A transparent hole was filled in (alpha {holeAlpha})");
+            if (besideHole < 215) throw new Exception($"The subject of a transparent picture was cut away (alpha {besideHole})");
+
             // The source itself is never modified
             if (!File.Exists(source) || new FileInfo(source).Length == 0) throw new Exception("The source picture was changed");
         }
 
         /// <summary>A dark red ellipse on white: a clear salient object the network segments the same way every run.</summary>
-        private static void CreateSubject(string path)
+        private static void CreateSubject(string path, bool hole = false)
         {
             const int width = 240, height = 160;
             var pixels = new byte[width * height * 4];
@@ -86,6 +98,8 @@ namespace OgConverter.Tests
                     pixels[i + 1] = subject ? (byte)30 : (byte)255;  // G
                     pixels[i + 2] = subject ? (byte)200 : (byte)255; // R
                     pixels[i + 3] = 255;
+                    // Fully transparent, with black hidden behind it, as most editors save it
+                    if (hole && Math.Abs(x - width / 2) < 10 && Math.Abs(y - height / 2) < 10) pixels[i] = pixels[i + 1] = pixels[i + 2] = pixels[i + 3] = 0;
                 }
             }
 

@@ -20,6 +20,7 @@ Welcome to the **og-converter** workspace. Every AI agent (Google Antigravity, C
 - **Key Architecture & Standards**:
   - Core must stay free of `System.Windows`, WinRT, `Microsoft.Win32`, P/Invoke and COM. Platform code belongs in the app projects behind the `Platform` interfaces.
   - Windows behaviour must not change because of Linux work. The safety net is the self-test: build `og-converter.sln -c Release`, then run `src/OgConverter.Windows/bin/Release/net10.0-windows10.0.19041.0/og-converter.exe --test` directly (it's a WinExe; `dotnet run` swallows the output). It must pass, with image/PDF/Office output sizes unchanged. Archive sizes vary between runs because of timestamps.
+  - ONNX Runtime is pinned to `[1.28.0]`: later official builds send telemetry to Microsoft by default, and the app promises to be offline.
   - PDFsharp is pinned to `[6.2.4]` (last MIT release). Only use permissive licences (MIT/Apache/BSD/OFL); no ImageSharp, GPL or AGPL.
   - Match the surrounding code style: `///` summaries, comment density, naming.
   - Other docs: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/TEMPLATES.md](docs/TEMPLATES.md), [docs/PLUGIN_GUIDE.md](docs/PLUGIN_GUIDE.md).

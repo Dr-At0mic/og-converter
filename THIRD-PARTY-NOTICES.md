@@ -6,7 +6,7 @@ below; their licences are reproduced here as required.
 ## U2-Netp segmentation model
 
 - **Work**: U2-Net / U²-Net (Rethinking Salient Object Detection), the small "U2-Netp" variant
-- **Authors**: Xuebin Qin, Zichen Zhang, Chenyang Ma, Muhammad Javed, Oliver Grauman
+- **Authors**: Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane, Martin Jagersand
 - **Source**: https://github.com/xuebinqin/U-2-Net
 - **Licence**: Apache License 2.0
 - **File**: `src/OgConverter.Core/Assets/u2netp.onnx` (embedded in `OgConverter.Core.dll`)

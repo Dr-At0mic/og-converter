@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
@@ -20,9 +19,6 @@ namespace OgConverter.Services
         private const int MaskSize = 320;
         private static readonly float[] Mean = { 0.485f, 0.456f, 0.406f };
         private static readonly float[] Std = { 0.229f, 0.224f, 0.225f };
-
-        /// <summary>The session is expensive to build and safe to share; one per process.</summary>
-        private static readonly Lazy<InferenceSession> Session = new(CreateSession, LazyThreadSafetyMode.ExecutionAndPublication);
 
         /// <summary>
         /// Removes the background and saves a transparent PNG beside the original. <paramref name="targetFor"/> picks the
@@ -54,7 +50,9 @@ namespace OgConverter.Services
                     // Clear the faint haze, keep the antialiased edge; fully opaque stays untouched
                     if (alpha < 0.02f) alpha = 0;
                     else if (alpha > 0.98f) alpha = 1;
-                    pixels[(y * width + x) * 4 + 3] = (byte)(alpha * 255 + 0.5f);
+                    // Scale the picture's own alpha: what was already transparent must stay transparent
+                    int a = (y * width + x) * 4 + 3;
+                    pixels[a] = (byte)(alpha * pixels[a] + 0.5f);
                 }
             }
 
@@ -75,13 +73,17 @@ namespace OgConverter.Services
                 for (int x = 0; x < MaskSize; x++)
                 {
                     int i = (y * MaskSize + x) * 4;
-                    input[0, 0, y, x] = (small.Pixels[i + 2] / 255f - Mean[0]) / Std[0]; // R
-                    input[0, 1, y, x] = (small.Pixels[i + 1] / 255f - Mean[1]) / Std[1]; // G
-                    input[0, 2, y, x] = (small.Pixels[i] / 255f - Mean[2]) / Std[2];     // B
+                    // Transparent pixels are seen on white, not as the hidden colour (usually black) behind them
+                    float opacity = small.Pixels[i + 3] / 255f;
+                    float Channel(int offset) => small.Pixels[i + offset] / 255f * opacity + (1 - opacity);
+                    input[0, 0, y, x] = (Channel(2) - Mean[0]) / Std[0]; // R
+                    input[0, 1, y, x] = (Channel(1) - Mean[1]) / Std[1]; // G
+                    input[0, 2, y, x] = (Channel(0) - Mean[2]) / Std[2]; // B
                 }
             }
 
-            var session = Session.Value;
+            // Built per picture (a fraction of a second) so the app goes back to its small idle footprint afterwards
+            using var session = CreateSession();
             using var results = session.Run(new[] { NamedOnnxValue.CreateFromTensor(session.InputMetadata.Keys.First(), input) });
             var output = results.First().AsTensor<float>();
 
@@ -114,7 +116,7 @@ namespace OgConverter.Services
             using var model = new MemoryStream();
             stream.CopyTo(model);
 
-            var options = new SessionOptions
+            using var options = new SessionOptions
             {
                 GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
                 // One picture at a time; a few threads are faster than all of them competing with the queue
@@ -123,9 +125,11 @@ namespace OgConverter.Services
             };
             try
             {
+                // Nothing about the user's pictures or PC is reported, not even to Windows' own event tracing
+                OrtEnv.Instance().DisableTelemetryEvents();
                 return new InferenceSession(model.ToArray(), options);
             }
-            catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or BadImageFormatException)
+            catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or BadImageFormatException or TypeInitializationException)
             {
                 throw new InvalidOperationException("Background removal isn't available on this PC.", ex);
             }
