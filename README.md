@@ -648,6 +648,7 @@ Bug reports, ideas and pull requests for both versions are welcome. See [CONTRIB
 - **Anandhu Suresh**: [Portfolio](https://dr-at0mic.github.io/) · [GitHub](https://github.com/Dr-At0mic)
 - **Mahesh P S**: [GitHub](https://github.com/Yet-Zio)
 - **Bijo Prasad**: [GitHub](https://github.com/hikigaya007)
+- **FYI88**: [GitHub](https://github.com/FYI88)
 
 ---
 

@@ -5,6 +5,10 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [1.10.1]
+
+- **About**: added **FYI88** to the developers, who contributed JFIF support, the wheel from Send To and Remove Background.
+
 ## [1.10.0]
 
 - **Remove Background for pictures**: the Tools wheel now cuts the subject out of a photo and saves a transparent

@@ -679,8 +679,8 @@
                         <!-- Developers -->
                         <Border Classes="Card" Padding="24,22" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="DEVELOPERS" Classes="Overline" Margin="0,0,0,14" />
-                                <UniformGrid Columns="3">
+                                <TextBlock Text="DEVELOPERS" Classes="Overline" Margin="0,0,0,8" />
+                                <UniformGrid Columns="2">
                                     <UniformGrid.Styles>
                                         <Style Selector="Border.DevAvatar">
                                             <Setter Property="Width" Value="40" />
@@ -698,7 +698,7 @@
                                         </Style>
                                     </UniformGrid.Styles>
 
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                         <Border Classes="DevAvatar">
                                             <TextBlock Text="AS" />
                                         </Border>
@@ -712,7 +712,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                         <Border Classes="DevAvatar">
                                             <TextBlock Text="MP" />
                                         </Border>
@@ -723,7 +723,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                         <Border Classes="DevAvatar">
                                             <TextBlock Text="BP" />
                                         </Border>
@@ -731,6 +731,17 @@
                                             <TextBlock Text="Bijo Prasad" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                                             <Button Theme="{StaticResource LinkButton}" Content="GitHub ↗" FontSize="12" Margin="0,2,0,0" HorizontalAlignment="Left"
                                                     Tag="https://github.com/hikigaya007" Click="OnLinkClick" ToolTip.Tip="https://github.com/hikigaya007" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
+                                        <Border Classes="DevAvatar">
+                                            <TextBlock Text="FY" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="FYI88" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <Button Theme="{StaticResource LinkButton}" Content="GitHub ↗" FontSize="12" Margin="0,2,0,0" HorizontalAlignment="Left"
+                                                    Tag="https://github.com/FYI88" Click="OnLinkClick" ToolTip.Tip="https://github.com/FYI88" />
                                         </StackPanel>
                                     </StackPanel>
                                 </UniformGrid>

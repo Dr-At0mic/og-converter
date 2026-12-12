@@ -901,8 +901,8 @@
                     <!-- Developers -->
                     <Border Style="{StaticResource Card}" Padding="24,22" Margin="0,0,0,16">
                         <StackPanel>
-                            <TextBlock Text="DEVELOPERS" Style="{StaticResource Overline}" Margin="0,0,0,14" />
-                            <UniformGrid Columns="3">
+                            <TextBlock Text="DEVELOPERS" Style="{StaticResource Overline}" Margin="0,0,0,8" />
+                            <UniformGrid Columns="2">
                                 <UniformGrid.Resources>
                                     <Style x:Key="DevAvatar" TargetType="Border">
                                         <Setter Property="Width" Value="40" />
@@ -920,7 +920,7 @@
                                     </Style>
                                 </UniformGrid.Resources>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                     <Border Style="{StaticResource DevAvatar}">
                                         <TextBlock Text="AS" Style="{StaticResource DevInitials}" />
                                     </Border>
@@ -938,7 +938,7 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <StackPanel Orientation="Horizontal">
+                                <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                     <Border Style="{StaticResource DevAvatar}">
                                         <TextBlock Text="MP" Style="{StaticResource DevInitials}" />
                                     </Border>
@@ -952,7 +952,7 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <StackPanel Orientation="Horizontal">
+                                <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
                                     <Border Style="{StaticResource DevAvatar}">
                                         <TextBlock Text="BP" Style="{StaticResource DevInitials}" />
                                     </Border>
@@ -962,6 +962,20 @@
                                             <Hyperlink NavigateUri="https://github.com/hikigaya007" RequestNavigate="OnLinkRequestNavigate"
                                                        Foreground="{DynamicResource AccentBrush}" TextDecorations="{x:Null}"
                                                        ToolTip="https://github.com/hikigaya007">GitHub ↗</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
+                                    <Border Style="{StaticResource DevAvatar}">
+                                        <TextBlock Text="FY" Style="{StaticResource DevInitials}" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="FYI88" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                            <Hyperlink NavigateUri="https://github.com/FYI88" RequestNavigate="OnLinkRequestNavigate"
+                                                       Foreground="{DynamicResource AccentBrush}" TextDecorations="{x:Null}"
+                                                       ToolTip="https://github.com/FYI88">GitHub ↗</Hyperlink>
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
