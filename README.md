@@ -51,6 +51,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 - **Crop & Trim** with a preview window: draw the area to keep (free or locked to 1:1, 4:3, 16:9, 9:16…), or pick a video's start and end on a timeline with the first and last frames shown (see below).
 - **README → PDF, PNG, Word, HTML, RTF or plain text**, with the screenshots it links to and GitHub-style layout.
 - **Web pages → PDF or one full-page PNG/JPG** (saved `.html` and `.mht` pages), drawn by Edge exactly as on screen.
+- **PDF → PowerPoint** (`.pptx`): one slide per page, each a sharp full-slide picture of the page, with no Office or LibreOffice needed. The slides look exactly like the PDF but their text is not editable.
 - **Extract Text (OCR)** from screenshots, photos of documents and scanned PDFs, with the OCR engine built into Windows. Copied, ready to paste.
 - **Password protection**: PDF (AES-256), Office (Agile AES-256), encrypted `.ogx` files (AES-256-GCM / ChaCha20-Poly1305 + Argon2id), password-protected ZIP, 7z and RAR archives (7z/RAR can hide the file names too).
 - **Wheel templates**: OG Classic, macOS-style **Aqua** and **Graphite**, Dock-style **Orbit** and synthwave **Neon Night**, each with its own shapes, animations and sounds. The whole app re-themes to match. Make your own with a `template.json` or a renderer plugin: see [docs/TEMPLATES.md](docs/TEMPLATES.md).
@@ -68,7 +69,7 @@ Start dragging a file in File Explorer, then tap a key while still holding the m
 **In a code editor** (VS Code, Cursor, Windsurf, Antigravity and other VS Code-based editors), press and hold on a file or folder in the editor's file tree and tap the key the same way. OG Converter reads the item under the cursor (or the selected one) from the editor's accessibility tree, so it works even before the drag starts. Other editors work by dragging the file onto the wheel.
 
 ### `Shift`: Convert
-Change the file's format. For a PDF: Word, PNG, JPG, WebP, TIFF, or plain text. For a picture: PNG, WebP, JPG, **JFIF** (`.jfif`), AVIF, BMP, PDF, ICO or TIFF — and a `.jfif` or `.jif` you drag in is read as the JPEG it is, so it converts like any `.jpg`.
+Change the file's format. For a PDF: Word, **PowerPoint**, PNG, JPG, WebP, TIFF, or plain text. For a picture: PNG, WebP, JPG, **JFIF** (`.jfif`), AVIF, BMP, PDF, ICO or TIFF — and a `.jfif` or `.jif` you drag in is read as the JPEG it is, so it converts like any `.jpg`.
 
 ![Convert wheel (Shift) on a PDF](Assets/public/og-short-cut-convert.png)
 
@@ -239,6 +240,7 @@ Pictures on the internet (build badges) are waited for up to 20 seconds; on an o
 | **SVG** | Convert | PNG (transparent, at 2× for sharp icons), JPG, ICO, WebP…, or a **vector PDF** |
 | **HEIC / HEIF** (iPhone photos) | Convert | JPG, PNG, PDF, WebP… the right way up. Uses the free [HEIF Image Extensions](https://apps.microsoft.com/detail/9pmmsr1cgpwg) from the Microsoft Store, or FFmpeg |
 | **Several pictures** | Convert › **PDF** | Asks first: **one PDF** with a page per picture (sorted by name; reorder or remove in the list), saved as `first_merged.pdf`, or **one PDF per picture** |
+| **PDF** | Convert › **PowerPoint** | A `.pptx` with one slide per page, each a sharp picture of the page, so the deck looks exactly like the PDF. No Office or LibreOffice needed; the text on the slides is **not editable** |
 | **Picture** | Tools › **Extract Text** | The text in it (OCR), saved as `name_text.txt` and copied |
 | **Scanned PDF** | Convert › TXT | Pages that are only pictures are read with OCR automatically |
 | **Picture / video** | Tools › **Rotate 90°** | Turned clockwise. Photos keep their format and camera details; videos keep their sound |
@@ -546,6 +548,8 @@ OGConverter/
 │   │   │   ├── OcrService.cs             # Text in pictures and scanned PDFs (engine: Platform.Ocr)
 │   │   │   ├── PdfToolsService.cs        # Split, merge, rotate, metadata, text, PDF passwords
 │   │   │   ├── PdfRenderService.cs       # PDF pages to images (renderer: Platform.Pdf)
+│   │   │   ├── PdfToPptxService.cs       # PDF → PowerPoint picture slides (offline, no Office needed)
+│   │   │   ├── PptxWriter.cs             # Builds a .pptx with one full-slide picture per page
 │   │   │   ├── ProtectionService.cs      # Protect/Unlock routing; FileVault.cs (.ogx encryption)
 │   │   │   ├── DroppedPaths.cs           # Paths from file:// links and path text dragged from editors
 │   │   │   ├── TemplateManager.cs        # Built-in + community templates, import (renderers: Platform.WheelRenderers)

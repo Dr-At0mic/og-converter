@@ -131,6 +131,7 @@ namespace OgConverter.Services
                     {
                         AddIfDifferent(list, "Word", "Editable Word document (DOCX) via Word's PDF reflow", "docx", WordGlyph);
                     }
+                    AddIfDifferent(list, "PowerPoint", "One slide per page, as pictures (not editable)", "pptx", SlideGlyph);
                     AddIfDifferent(list, "PNG", "Render every page to PNG", "png", "\uE91B");
                     AddIfDifferent(list, "JPG", "Render every page to JPG", "jpg", "\uE91B");
                     AddIfDifferent(list, "WEBP", "Render every page to WebP", "webp", "\uE774");
