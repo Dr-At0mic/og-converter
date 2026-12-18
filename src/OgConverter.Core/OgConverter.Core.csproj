@@ -40,6 +40,10 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
     <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- A blank PowerPoint package: master, layouts and theme for PDF → PowerPoint picture slides (see PptxWriter) -->
+    <EmbeddedResource Include="Assets\blank.pptx" LogicalName="OgConverter.Assets.blank.pptx" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- U2-Netp salient-object segmentation (Apache-2.0, see THIRD-PARTY-NOTICES.md); embedded so the release stays one exe -->

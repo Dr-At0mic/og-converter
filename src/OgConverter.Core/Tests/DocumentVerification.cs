@@ -52,6 +52,30 @@ namespace OgConverter.Tests
             if (!unlockJob.IsSuccess || PdfToolsService.IsEncrypted(unlockJob.TargetPath) || PdfToolsService.GetPageCount(unlockJob.TargetPath) != 2)
                 throw new Exception("Unlock did not produce an open PDF");
 
+            // PDF → PowerPoint: one picture per page, no Office or LibreOffice needed
+            var pdfConversions = FormatRegistry.GetWheelItems(testPdf, WheelMode.Convert);
+            if (!pdfConversions.Exists(x => x.Extension == "pptx"))
+                throw new Exception("PowerPoint is missing from the PDF Convert wheel");
+            string deck = await ConvertTo(engine, settings, testPdf, "pptx");
+            using (var package = System.IO.Compression.ZipFile.OpenRead(deck))
+            {
+                int slides = package.Entries.Count(e =>
+                    e.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal) &&
+                    e.FullName.EndsWith(".xml", StringComparison.Ordinal));
+                int pictures = package.Entries.Count(e =>
+                    e.FullName.StartsWith("ppt/media/", StringComparison.Ordinal) &&
+                    e.FullName.EndsWith(".png", StringComparison.Ordinal));
+                Console.WriteLine($"     PDF → PPTX: {slides} slides, {pictures} pictures");
+                if (slides != 2 || pictures != 2)
+                    throw new Exception($"PDF → PPTX has {slides} slides and {pictures} pictures, expected 2 each");
+            }
+            if (platform.CountPresentationSlides != null)
+            {
+                int opened = platform.CountPresentationSlides(deck);
+                Console.WriteLine($"     PowerPoint opened the generated deck: {opened} slides");
+                if (opened != 2) throw new Exception($"PowerPoint sees {opened} slides in the generated deck, expected 2");
+            }
+
             // Markdown → HTML is built in (no Office needed)
             string md = Path.Combine(tempDir, "notes.md");
             await File.WriteAllTextAsync(md, "# Release notes\n\nSome **bold** text.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n");

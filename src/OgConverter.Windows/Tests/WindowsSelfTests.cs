@@ -19,6 +19,7 @@ namespace OgConverter.Tests
             CreateHeaderBackgroundDocx = OfficeFixtures.CreateHeaderBackgroundDocx,
             // LibreOffice can convert a deck, but only PowerPoint makes the test deck here
             CreatePresentation = DocumentEngine.HasPowerPoint ? OfficeFixtures.CreatePresentation : null,
+            CountPresentationSlides = DocumentEngine.HasPowerPoint ? OfficeFixtures.CountPresentationSlides : null,
             WriteHeicAsync = TryWriteHeicAsync,
             ReadClipboardText = () =>
             {

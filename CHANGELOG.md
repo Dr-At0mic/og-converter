@@ -5,6 +5,13 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **PDF to PowerPoint**: a PDF's Convert wheel now offers **PowerPoint**: each page becomes a full-slide, high-resolution
+  picture in a `.pptx` that looks exactly like the PDF. It works offline with no Office or LibreOffice installed; the text on
+  the slides is not editable. The first page sets the slide shape (up to 16:9), and pages of a different shape are fitted on
+  white. Editable slides are planned separately.
+
 ## [1.10.2]
 
 - **About** (Windows): says the Linux beta is available, instead of on the way.

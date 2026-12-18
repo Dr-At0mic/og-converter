@@ -24,6 +24,8 @@ namespace OgConverter.Tests
         /// slide 2 showing the picture. (path, picture)
         /// </summary>
         public Action<string, string>? CreatePresentation { get; init; }
+        /// <summary>Opens a .pptx in PowerPoint and returns its slide count; null when PowerPoint isn't available.</summary>
+        public Func<string, int>? CountPresentationSlides { get; init; }
         /// <summary>Writes a 64×48 HEIC photo with the system's encoder; false when it has none. (path)</summary>
         public Func<string, Task<bool>>? WriteHeicAsync { get; init; }
         /// <summary>The text on the clipboard.</summary>
