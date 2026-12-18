@@ -301,6 +301,7 @@ namespace OgConverter.Services
                     list.Add(new WheelItem { Id = "tool_720p", Title = "720p", Description = "Scale down video to 720p HD", IconGlyph = "\uE7F4", Mode = WheelMode.Tools });
                     list.Add(new WheelItem { Id = "tool_trim_10s", Title = "First 10s", Description = "Trim first 10 seconds sample", IconGlyph = "\uE8C6", Mode = WheelMode.Tools });
                     list.Add(new WheelItem { Id = "tool_snapshot", Title = "Snapshot", Description = "Save the frame from the middle of the video as a PNG", IconGlyph = "\uE722", Mode = WheelMode.Tools });
+                    list.Add(new WheelItem { Id = ImageSequenceService.ToolId, Title = "Image Sequence", Description = "Export frames as numbered PNG or OpenEXR images", IconGlyph = "\uE91B", Mode = WheelMode.Tools });
                     list.Add(new WheelItem { Id = "tool_rotate", Title = "Rotate 90°", Description = "Turn the video clockwise (sound kept)", IconGlyph = "\uE7AD", Mode = WheelMode.Tools });
                     break;
 
