@@ -41,6 +41,39 @@ namespace OgConverter.Models
         EveryPage       // every page → its own PDF
     }
 
+    public enum ImageSequenceFormat
+    {
+        Png,
+        OpenExr
+    }
+
+    /// <summary>Frame range, size, rate and format for exporting a video as numbered still images.</summary>
+    public class ImageSequenceOptions
+    {
+        public ImageSequenceFormat Format { get; set; } = ImageSequenceFormat.Png;
+
+        /// <summary>PNG: 8 or 16. OpenEXR: 32 (float).</summary>
+        public int BitDepth { get; set; } = 8;
+
+        /// <summary>First frame to export, 1-based and inclusive.</summary>
+        public int FirstFrame { get; set; } = 1;
+
+        /// <summary>Last frame to export, 1-based and inclusive; 0 = through the end of the video.</summary>
+        public int LastFrame { get; set; }
+
+        /// <summary>Output width in pixels; 0 keeps the source size (or the aspect ratio when height is set).</summary>
+        public int Width { get; set; }
+
+        /// <summary>Output height in pixels; 0 keeps the source size (or the aspect ratio when width is set).</summary>
+        public int Height { get; set; }
+
+        /// <summary>Frames per second; 0 keeps the source rate.</summary>
+        public double FrameRate { get; set; }
+
+        /// <summary>Folder for the frames; empty = a new "&lt;name&gt;_png" or "&lt;name&gt;_exr" folder in the output directory.</summary>
+        public string OutputDirectory { get; set; } = string.Empty;
+    }
+
     /// <summary>User input collected by a dialog for tools that need more than a single click.</summary>
     public class ToolParameters
     {
@@ -69,6 +102,9 @@ namespace OgConverter.Models
         public double TrimEnd { get; set; }
         /// <summary>Copy the streams instead of re-encoding: instant, but the cut snaps to the nearest keyframe.</summary>
         public bool TrimFast { get; set; }
+
+        /// <summary>Frame range, size, rate and format choices, for Image Sequence.</summary>
+        public ImageSequenceOptions? ImageSequence { get; set; }
 
         /// <summary>The icon picked for Folder Icon; no images means back to the default icon.</summary>
         public System.Collections.Generic.List<FolderIconImage>? FolderIcon { get; set; }

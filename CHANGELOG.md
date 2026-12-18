@@ -5,6 +5,14 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **Image Sequence** (Windows): the video Tools wheel exports a MOV or MP4 as numbered **PNG** (8-bit or 16-bit) or
+  **OpenEXR** (32-bit float RGB) frames. Pick the frame range, output size, frame rate, bit depth and output folder; frames
+  keep their original order starting at `name_000001` in `name_png` / `name_exr` (or the chosen folder). A folder that
+  already holds this video's frames gets a numbered sibling like `name_png_1`, or is replaced when overwrite is on in
+  Settings. Needs FFmpeg.
+
 ## [1.10.2]
 
 - **About** (Windows): says the Linux beta is available, instead of on the way.

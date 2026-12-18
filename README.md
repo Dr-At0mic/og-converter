@@ -42,13 +42,14 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 - **Zero-Click Drag & Drop**: Drag a file from File Explorer, the Desktop or your **code editor's file tree** (VS Code, Cursor, Windsurf, Antigravity), tap a modifier key, and the radial wheel appears right at your cursor.
 - **Three wheels, rebindable keys** (**Shift**, **Ctrl**, **Alt**, **Win**, **Space**):
   - `⇧ Shift`: **Convert**: images (incl. iPhone **HEIC** and **SVG**), video, audio, PDF, Word/Excel/PowerPoint, OpenDocument, Markdown/README, **web pages (HTML → PDF or a full-page picture)**, archives (ZIP, 7z, RAR, TAR, GZ…).
-  - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Remove Background** (on-device cutout), **Extract Text (OCR)**, video **Snapshot**, resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
+  - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Remove Background** (on-device cutout), **Extract Text (OCR)**, video **Snapshot**, **Image Sequence** (frames to PNG/OpenEXR), resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
   - `Alt`: **Actions**: Copy Path, Show in Explorer, Terminal, SHA-256, Duplicate, **Archive** (ZIP, 7z, RAR, tar.gz, tar.zst, ISO…), Base64, Protect/Unlock, plus **Copy Image** / **Wallpaper** for pictures, **Copy Text** for text and code files, and **Unblock** for downloaded files. Work on folders too, which also get **Folder Icon**.
   - `Esc`: cancel the wheel at any time.
 - **Batches**: drag several files at once and the option you pick runs on all of them, a few at a time so the PC stays responsive, with one progress notification, a summary at the end, and Cancel for one file or the whole batch (Windows; the Linux beta still takes one file per drag).
 - **Lossless & lossy compression for every file type** (see below), including Google's **Guetzli** for smaller JPEGs.
 - **Archive in 20+ formats**: ZIP, 7z, RAR, TAR, tar.gz/bz2/xz/zst/lz4/lz/br, single-file gz/bz2/xz/zst/lz4/lz/br, cpio, ISO and ar, each with its own settings (level, method, solid, multi-core, zstd long-range, Brotli window, RAR recovery record) and an optional password (see [Archive](#archive-actions--archive)).
 - **Crop & Trim** with a preview window: draw the area to keep (free or locked to 1:1, 4:3, 16:9, 9:16…), or pick a video's start and end on a timeline with the first and last frames shown (see below).
+- **Image Sequence**: export a MOV or MP4's frames as numbered **PNG** (8 or 16-bit) or **OpenEXR** (32-bit float) images, with a frame range, output size, frame rate and output folder (see below).
 - **README → PDF, PNG, Word, HTML, RTF or plain text**, with the screenshots it links to and GitHub-style layout.
 - **Web pages → PDF or one full-page PNG/JPG** (saved `.html` and `.mht` pages), drawn by Edge exactly as on screen.
 - **Extract Text (OCR)** from screenshots, photos of documents and scanned PDFs, with the OCR engine built into Windows. Copied, ready to paste.
@@ -73,7 +74,7 @@ Change the file's format. For a PDF: Word, PNG, JPG, WebP, TIFF, or plain text. 
 ![Convert wheel (Shift) on a PDF](Assets/public/og-short-cut-convert.png)
 
 ### `Ctrl`: Tools
-Edit or optimize the file. For a PDF: Compress, Split / Extract, Merge, Rotate, Cover Image, Remove Metadata, Protect. For an image: Compress, Crop, Half Size, Grayscale, Remove EXIF, Remove Background. For a video: Compress, Trim, Crop, Mute, 720p, First 10s.
+Edit or optimize the file. For a PDF: Compress, Split / Extract, Merge, Rotate, Cover Image, Remove Metadata, Protect. For an image: Compress, Crop, Half Size, Grayscale, Remove EXIF, Remove Background. For a video: Compress, Trim, Crop, Mute, 720p, First 10s, Snapshot, Image Sequence.
 
 ![Tools wheel (Ctrl) on a PDF](Assets/public/og-short-cut-tools.png)
 
@@ -192,7 +193,11 @@ brings back the standard folder.
 - **Exact** (default): cut to the frame, re-encoded. **Fast cut**: instant and original quality, but it snaps to the nearest keyframe, so the clip may start a little early.
 - Saved as `name_trim_1m05s-1m30s.mp4`.
 
-Both need **FFmpeg** for video. Image crop works without it, except saving WebP/AVIF in their own format (they're saved as PNG instead).
+**Image Sequence** (Tools wheel, videos) exports the frames as numbered still images:
+- Pick **PNG** (8-bit or 16-bit) or **OpenEXR** (32-bit float RGB), the first and last frame (1-based, inclusive; leave To blank for the end), output width/height (0 keeps the source size; set one side to 0 to keep the aspect ratio) and frame rate (0 keeps the source rate).
+- Frames keep their original order as `name_000001.png` (or `.exr`) in `name_png` / `name_exr` beside the video, or in the folder you choose. If that folder already has frames from this video, a numbered sibling like `name_png_1` is used instead, unless overwrite is on in Settings.
+
+All three need **FFmpeg** for video. Image crop works without it, except saving WebP/AVIF in their own format (they're saved as PNG instead).
 
 ---
 
@@ -243,6 +248,7 @@ Pictures on the internet (build badges) are waited for up to 20 seconds; on an o
 | **Scanned PDF** | Convert › TXT | Pages that are only pictures are read with OCR automatically |
 | **Picture / video** | Tools › **Rotate 90°** | Turned clockwise. Photos keep their format and camera details; videos keep their sound |
 | **Video** | Tools › **Snapshot** | The frame from the middle of the video as a PNG |
+| **Video** | Tools › **Image Sequence** | Numbered **PNG** (8/16-bit) or **OpenEXR** (32-bit float) frames in a folder: pick the frame range, size, frame rate and output folder |
 | **Archive** (ZIP, 7z, RAR, TAR, TAR.GZ/BZ2/XZ/ZST/LZ4/LZ/BR, GZ, BZ2, XZ, ZST, LZ4, LZ, BR, CPIO, ISO, CAB) | Convert | **Extract**, or re-pack as ZIP, TAR or TAR.GZ |
 | **Picture** | Actions › **Copy Image** | The picture on the clipboard: paste it straight into WhatsApp, Teams, mail or Word |
 | **Picture** | Actions › **Wallpaper** | Sets it as the desktop background |
@@ -342,7 +348,7 @@ The same **Install** buttons are in **Settings › Engine**. The browser is only
 
 | Optional tool | Unlocks | If it's missing |
 |---|---|---|
-| [FFmpeg](https://ffmpeg.org/): `winget install Gyan.FFmpeg` (the full build) | Video, audio, GIF, WebP, AVIF, JPEG XL and palette-PNG conversion and compression; video crop and trim | Those conversions stop with a hint to install it |
+| [FFmpeg](https://ffmpeg.org/): `winget install Gyan.FFmpeg` (the full build) | Video, audio, GIF, WebP, AVIF, JPEG XL and palette-PNG conversion and compression; video crop, trim, snapshot and image sequence | Those conversions stop with a hint to install it |
 | Microsoft Office, or LibreOffice (`winget install TheDocumentFoundation.LibreOffice`) | Word, Excel, PowerPoint and OpenDocument conversions | Those conversions stop with a hint to install one |
 | Microsoft Edge (ships with Windows; Chrome, Brave or Vivaldi work too) | Markdown → PDF/PNG, web page → PDF/PNG/JPG, SVG conversions | Markdown and `.html` → PDF fall back to Word or LibreOffice; the **PNG/JPG** options for web pages and Markdown, and **PDF** for `.mht`, aren't shown; SVG conversions stop with a message |
 | [HEIF Image Extensions](https://apps.microsoft.com/detail/9pmmsr1cgpwg) (free, Microsoft Store) | HEIC/HEIF photos (iPhone) | FFmpeg is used instead; with neither, HEIC conversions stop with a hint |
@@ -382,7 +388,7 @@ settings and templates in `%AppData%\OGConverter` are kept.
 dotnet run --project src\OgConverter.Windows -- --test
 ```
 Covers conversions, PDF tools, protection, and compression for every file type and mode: lossless results are checked pixel-for-pixel, target sizes are measured, and PDFs and Office files are validated after compression.
-It also crops every image format, animated GIFs and video, trims video (exact and fast), reads paths from every kind of drag source (Explorer, editor path text, `file://` links),
+It also crops every image format, animated GIFs and video, trims video (exact and fast), exports PNG (8/16-bit) and OpenEXR image sequences from MP4 and MOV (checking frame range, scale, frame rate, bit depth, folder reuse and pixel order), reads paths from every kind of drag source (Explorer, editor path text, `file://` links),
 and converts a README with screenshots to every Markdown output, checking the pictures made it into the PDF and are embedded in the DOCX.
 It renders web pages, SVG and HEIC photos, reads text with OCR (including a scanned PDF), rotates pictures and video, extracts and re-packs 7z/TAR/GZ/BZ2/XZ archives,
 and checks Copy Text, Copy Image and Unblock.
@@ -476,6 +482,7 @@ Protect/Unlock, PDF split/merge, Crop, Trim), notifications, the tray icon, soun
 - **Title bar**: the main window still has the desktop's own title bar above the app's header. On Windows the app draws a single bar
   with its own buttons; on Linux that's planned for a later release.
 - Microsoft Office, winget, Windows OCR and Unblock are Windows features; on Linux, LibreOffice handles Office files and Tesseract reads text.
+- **Image Sequence** (video frames to PNG/OpenEXR) has its export dialog on Windows only for now; the Linux wheel has no way to choose the range, size and folder yet.
 
 Found a bug, or something that works differently from Windows? Please **[open an issue](../../issues)** and mention your distribution and desktop.
 
@@ -536,6 +543,7 @@ OGConverter/
 │   │   │   ├── OfficeCompressor.cs       # DOCX/XLSX/PPTX/ODF picture compression & re-packing
 │   │   │   ├── MediaToolkit.cs           # FFmpeg runner with progress, media probe, GPU encoder detection
 │   │   │   ├── MediaEditService.cs       # Crop & Rotate (images, GIF, video), Trim, Snapshot, preview frames
+│   │   │   ├── ImageSequenceService.cs   # Export video frames as numbered PNG (8/16-bit) or OpenEXR (32-bit float) images
 │   │   │   ├── DocumentEngine.cs         # Office (through Platform.Office) / LibreOffice conversions, Markdown
 │   │   │   ├── BrowserRenderService.cs   # Headless Edge/Chrome: HTML/Markdown/SVG → PDF or full-page PNG
 │   │   │   ├── ArchiveService.cs         # Extract / re-pack every archive format (.NET, SharpCompress, Windows tar.exe)
@@ -580,7 +588,7 @@ OGConverter/
 │       │   ├── ArchiveDialog.xaml        # Archive format, level, method, pictures, password
 │       │   ├── GuetzliResourcePanel.cs   # CPU / memory bar / time panel shared by Archive and Compress
 │       │   ├── ExtrasDialog.xaml         # "Recommended extras" prompt (FFmpeg, LibreOffice)
-│       │   ├── CropDialog / TrimDialog   # Crop on a preview; pick a video's start and end
+│       │   ├── CropDialog / TrimDialog / ImageSequenceDialog  # Crop preview, trim timeline, PNG/EXR frame export
 │       │   ├── ProtectDialog / UnlockDialog / PdfSplitDialog / PdfMergeDialog
 │       │   └── ToastNotificationWindow   # Completion & progress toasts
 │       ├── MainWindow.xaml           # Home, Settings, About (+ MainWindow.Templates.cs, .System.cs, .Dependencies.cs, .Updates.cs)

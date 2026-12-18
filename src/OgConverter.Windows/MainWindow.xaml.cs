@@ -561,6 +561,14 @@ namespace OgConverter
                     return true;
                 }
 
+                case ImageSequenceService.ToolId:
+                {
+                    var dlg = new ImageSequenceDialog(filePath, _settingsService.Current, _engine.FFmpegPath);
+                    if (dlg.ShowDialog() != true) return false;
+                    parameters = dlg.Result;
+                    return true;
+                }
+
                 case "tool_pdf_split":
                 {
                     var dlg = new PdfSplitDialog(filePath);
