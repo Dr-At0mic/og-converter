@@ -283,6 +283,14 @@ namespace OgConverter.Services
                 return;
             }
 
+            // PDF → PowerPoint: each page becomes a full-slide picture, so no Office or LibreOffice is needed
+            if (sourceExt == "pdf" && ext == "pptx")
+            {
+                await PdfToPptxService.ConvertAsync(job.SourcePath, targetPath, progress);
+                job.IsSuccess = true;
+                return;
+            }
+
             // Office documents, spreadsheets, presentations, Markdown, PDF → Word
             if (DocumentEngine.Handles(sourceExt, ext))
             {
