@@ -1,4 +1,4 @@
-# Builds the self-contained Windows .exe and the Linux (beta) build, and publishes both to GitHub Releases.
+# Builds the self-contained Windows .exe and the Linux build, and publishes both to GitHub Releases.
 #
 # Release by adding a "## [1.0.0]" section to CHANGELOG.md (what changed; shown in the app's updater), then pushing a version tag:
 #   git tag v1.0.0
@@ -23,7 +23,7 @@ permissions:
   contents: write # create the release and upload the .exe
 
 jobs:
-  # Linux (beta): the single-file build, packed as .tar.gz so it keeps its executable bit.
+  # Linux: the single-file build, packed as .tar.gz so it keeps its executable bit.
   # Not an AppImage yet, so Linux copies don't update themselves (the app links to the release page instead).
   linux:
     runs-on: ubuntu-latest
@@ -104,12 +104,12 @@ jobs:
           if (-not $notes) { throw "The '## [$version]' section in CHANGELOG.md is empty." }
           $tag = "${{ steps.version.outputs.tag }}"
           @(
-            "## OG Converter $tag (Windows x64 and Linux x64 beta)", "",
+            "## OG Converter $tag (Windows x64 and Linux x64)", "",
             "**Windows:** download **og-converter-$tag-win-x64.exe** and run it; no install or .NET runtime needed. Already installed? Use **Settings > System > Check for updates**.", "",
-            "**Linux (beta):** download **og-converter-$tag-linux-x64.tar.gz**, then ``tar -xzf`` it and run ``./og-converter``. Install it from **Settings > System**, and on GNOME turn on drag-and-tap in **Settings > Desktop integration**.", "",
+            "**Linux:** download **og-converter-$tag-linux-x64.tar.gz**, then ``tar -xzf`` it and run ``./og-converter``. Install it from **Settings > System**, and on GNOME turn on drag-and-tap in **Settings > Desktop integration**.", "",
             "## What's new", "", $notes, "",
-            "## Linux is in beta", "",
-            "Everything works except custom templates that ship a renderer plugin (``.dll``): plugins are Windows only for now, and such templates are drawn with the classic ring on Linux. Drag-and-tap needs GNOME (other desktops: the file manager's right-click menu), and Linux copies don't update themselves yet. We'll be sorting these out soon. If you notice anything else, please open an issue.", "",
+            "## Not on Linux yet", "",
+            "Renderer plugins (``.dll``) for templates, Image Sequence and converting several files per drag are Windows only for now. Drag-and-tap needs GNOME (other desktops: the file manager's right-click menu), and Linux copies don't update themselves yet. If you notice anything else, please open an issue.", "",
             "## Requirements", "",
             "- Windows: Windows 10 (1809) or later. Media features (video, audio, GIF, WebP/AVIF/JPEG XL) need FFmpeg: ``winget install Gyan.FFmpeg``",
             "- Linux: 64-bit, glibc. Optional tools (Ubuntu): ``sudo apt install ffmpeg libreoffice chromium tesseract-ocr tesseract-ocr-eng 7zip libarchive-tools wl-clipboard xclip poppler-utils libheif-examples``",

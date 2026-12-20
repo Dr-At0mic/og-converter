@@ -287,6 +287,15 @@ namespace OgConverter.Tests
 
                 var trim = new TrimDialog(mp4, ffmpeg);
                 SnapWindow(trim, "trim", () => trim.Timeline.SetRange(0.8, 2.2));
+
+                SnapWindow(new ImageSequenceDialog(mp4, new AppSettings(), ffmpeg), "image_sequence");
+                var exr = new ImageSequenceDialog(mp4, new AppSettings(), ffmpeg);
+                SnapWindow(exr, "image_sequence_exr", () =>
+                {
+                    exr.OpenExrChip.IsChecked = true;
+                    exr.OpenExrChip.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    exr.WidthBox.Text = "960";
+                });
             }
 
             static void ClickChip(CompressDialog d, string label)

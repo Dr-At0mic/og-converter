@@ -5,17 +5,18 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
-## [Unreleased]
+## [1.11.0]
 
 - **PDF to PowerPoint**: a PDF's Convert wheel now offers **PowerPoint**: each page becomes a full-slide, high-resolution
   picture in a `.pptx` that looks exactly like the PDF. It works offline with no Office or LibreOffice installed; the text on
   the slides is not editable. The first page sets the slide shape (up to 16:9), and pages of a different shape are fitted on
-  white. Editable slides are planned separately.
+  white. Contributed by FYI88.
 - **Image Sequence** (Windows): the video Tools wheel exports a MOV or MP4 as numbered **PNG** (8-bit or 16-bit) or
   **OpenEXR** (32-bit float RGB) frames. Pick the frame range, output size, frame rate, bit depth and output folder; frames
   keep their original order starting at `name_000001` in `name_png` / `name_exr` (or the chosen folder). A folder that
-  already holds this video's frames gets a numbered sibling like `name_png_1`, or is replaced when overwrite is on in
-  Settings. Needs FFmpeg.
+  already holds this video's frames gets a numbered sibling like `name_png_1`, or its frames are replaced when overwrite is on
+  in Settings. Needs FFmpeg. Contributed by FYI88.
+- **Linux is out of beta**. Templates with a renderer plugin, Image Sequence and several files per drag are still Windows only.
 
 ## [1.10.2]
 

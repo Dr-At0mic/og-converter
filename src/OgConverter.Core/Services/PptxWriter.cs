@@ -32,6 +32,7 @@ namespace OgConverter.Services
         private static readonly XNamespace Relationships = "http://schemas.openxmlformats.org/package/2006/relationships";
         private static readonly XNamespace ExtendedProperties = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties";
         private static readonly XNamespace CoreProperties = "http://purl.org/dc/elements/1.1/";
+        private static readonly XNamespace Terms = "http://purl.org/dc/terms/";
 
         // PowerPoint accepts 1–56 inches per side. Decks are laid out to fit a standard 16:9 area and keep the page shape.
         private const double MaxWidthInches = 13.333333;
@@ -128,6 +129,9 @@ namespace OgConverter.Services
 
             var core = ReadXml(template, "docProps/core.xml");
             if (!string.IsNullOrWhiteSpace(title)) core.Root!.Element(CoreProperties + "title")?.SetValue(title);
+            string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            core.Root!.Element(Terms + "created")?.SetValue(now);
+            core.Root.Element(Terms + "modified")?.SetValue(now);
             WriteXml(output, "docProps/core.xml", core);
         }
 

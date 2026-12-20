@@ -1,5 +1,5 @@
 # OG Converter ⚡
-> The zero-click offline file converter for Windows and Linux (beta) (inspired by Tangerine for Mac).
+> The zero-click offline file converter for Windows and Linux (inspired by Tangerine for Mac).
 
 https://github.com/user-attachments/assets/41b370b5-cd31-4d88-9abf-65ef121058ce
 
@@ -19,11 +19,10 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 
 ![OG Converter home screen](Assets/public/og-home.png)
 
-> **Platform support:** **Windows** 10 (1809+) / 11, and **Linux (beta)**, x64.
+> **Platform support:** **Windows** 10 (1809+) / 11, and **Linux**, x64.
 >
-> 🐧 **The Linux version is a beta release.** Converting, Tools, Actions, the wheel, the dashboard and the dialogs all work.
-> Custom templates still have some rough edges: templates that ship a renderer **plugin** (`.dll`) don't work on Linux yet
-> (see [Linux (beta)](#-linux-beta) for the details). This will be sorted out soon.
+> 🐧 **On Linux**, converting, Tools, Actions, the wheel, the dashboard and the dialogs all work. A few things are Windows only for
+> now, such as templates that ship a renderer **plugin** (`.dll`) and **Image Sequence**: see [Linux](#-linux) for the full list.
 > If you notice anything off, please **[report the bug](../../issues)**.
 
 > **Project status:** this is **not a fully optimized release** yet. What it does aim for is staying light while it waits in the background.
@@ -45,7 +44,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
   - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Remove Background** (on-device cutout), **Extract Text (OCR)**, video **Snapshot**, **Image Sequence** (frames to PNG/OpenEXR), resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
   - `Alt`: **Actions**: Copy Path, Show in Explorer, Terminal, SHA-256, Duplicate, **Archive** (ZIP, 7z, RAR, tar.gz, tar.zst, ISO…), Base64, Protect/Unlock, plus **Copy Image** / **Wallpaper** for pictures, **Copy Text** for text and code files, and **Unblock** for downloaded files. Work on folders too, which also get **Folder Icon**.
   - `Esc`: cancel the wheel at any time.
-- **Batches**: drag several files at once and the option you pick runs on all of them, a few at a time so the PC stays responsive, with one progress notification, a summary at the end, and Cancel for one file or the whole batch (Windows; the Linux beta still takes one file per drag).
+- **Batches**: drag several files at once and the option you pick runs on all of them, a few at a time so the PC stays responsive, with one progress notification, a summary at the end, and Cancel for one file or the whole batch (Windows; Linux takes one file per drag for now).
 - **Lossless & lossy compression for every file type** (see below), including Google's **Guetzli** for smaller JPEGs.
 - **Archive in 20+ formats**: ZIP, 7z, RAR, TAR, tar.gz/bz2/xz/zst/lz4/lz/br, single-file gz/bz2/xz/zst/lz4/lz/br, cpio, ISO and ar, each with its own settings (level, method, solid, multi-core, zstd long-range, Brotli window, RAR recovery record) and an optional password (see [Archive](#archive-actions--archive)).
 - **Crop & Trim** with a preview window: draw the area to keep (free or locked to 1:1, 4:3, 16:9, 9:16…), or pick a video's start and end on a timeline with the first and last frames shown (see below).
@@ -194,9 +193,10 @@ brings back the standard folder.
 - **Exact** (default): cut to the frame, re-encoded. **Fast cut**: instant and original quality, but it snaps to the nearest keyframe, so the clip may start a little early.
 - Saved as `name_trim_1m05s-1m30s.mp4`.
 
-**Image Sequence** (Tools wheel, videos) exports the frames as numbered still images:
-- Pick **PNG** (8-bit or 16-bit) or **OpenEXR** (32-bit float RGB), the first and last frame (1-based, inclusive; leave To blank for the end), output width/height (0 keeps the source size; set one side to 0 to keep the aspect ratio) and frame rate (0 keeps the source rate).
+**Image Sequence** (Tools wheel, videos; Windows only for now) exports the frames as numbered still images:
+- Pick **PNG** (8-bit or 16-bit) or **OpenEXR** (32-bit float RGB), the first and last frame (1-based, inclusive; leave To blank for the end), output width/height (changing one adjusts the other to keep the shape, unless you type both; 0 keeps the source size) and frame rate (0 keeps the source rate).
 - Frames keep their original order as `name_000001.png` (or `.exr`) in `name_png` / `name_exr` beside the video, or in the folder you choose. If that folder already has frames from this video, a numbered sibling like `name_png_1` is used instead, unless overwrite is on in Settings.
+- OpenEXR frames keep the video's own gamma; they aren't converted to linear light.
 
 All three need **FFmpeg** for video. Image crop works without it, except saving WebP/AVIF in their own format (they're saved as PNG instead).
 
@@ -283,7 +283,7 @@ A template sets how the wheel **looks, moves and sounds**, and the whole app (Ho
 
 > Plugins are programs and run with the same access as OG Converter. The app asks before adding one; only install plugins from people you trust.
 
-> 🐧 **On Linux (beta):** the five built-in templates and `template.json` / `.ogtemplate` templates without a plugin work the same as on Windows.
+> 🐧 **On Linux:** the five built-in templates and `template.json` / `.ogtemplate` templates without a plugin work the same as on Windows.
 > Renderer **plugins** (`.dll`) are Windows only for now: they're built on WPF, and the Linux app can't load plugins yet, so a template that
 > ships one is drawn with the classic ring instead. Plugin support on Linux is being worked on and will be sorted out soon.
 
@@ -338,7 +338,7 @@ Measured on Windows 11 with the self-contained release build (`dotnet publish` c
 **Windows:** grab `og-converter-vX.Y.Z-win-x64.exe` from [Releases](../../releases) and run it: no installer or .NET runtime needed.
 It runs portable; to install it, see [Install, start with Windows, uninstall](#install-start-with-windows-uninstall) below.
 
-**Linux (beta):** grab `og-converter-vX.Y.Z-linux-x64.tar.gz`; see [Linux (beta)](#-linux-beta) below.
+**Linux:** grab `og-converter-vX.Y.Z-linux-x64.tar.gz`; see [Linux](#-linux) below.
 
 ### Requirements
 **To use the app:** Windows 10 (1809) or later. That's all: the exe starts and converts PDFs, JPEG/PNG/TIFF/BMP, text, Markdown and archives on its own.
@@ -462,10 +462,9 @@ clipboards often cut large files short, which makes the program crash on start (
 
 ---
 
-## 🐧 Linux (beta)
+## 🐧 Linux
 
-The Linux version runs the same engine as the Windows one (`OgConverter.Core`) with its own Avalonia UI. It's a **beta**: everything
-below works, but expect some rough edges. Tested on Ubuntu 26.04 with GNOME 50 on Wayland.
+The Linux version runs the same engine as the Windows one (`OgConverter.Core`) with its own Avalonia UI. Tested on Ubuntu 26.04 with GNOME 50 on Wayland.
 
 **What works:** the Convert, Tools and Actions wheels, the dashboard (Home, Settings, About, history), every dialog (Compress, Archive,
 Protect/Unlock, PDF split/merge, Crop, Trim), notifications, the tray icon, sounds, the five built-in templates, `template.json` and
@@ -484,7 +483,7 @@ Protect/Unlock, PDF split/merge, Crop, Trim), notifications, the tray icon, soun
 - **Title bar**: the main window still has the desktop's own title bar above the app's header. On Windows the app draws a single bar
   with its own buttons; on Linux that's planned for a later release.
 - Microsoft Office, winget, Windows OCR and Unblock are Windows features; on Linux, LibreOffice handles Office files and Tesseract reads text.
-- **Image Sequence** (video frames to PNG/OpenEXR) has its export dialog on Windows only for now; the Linux wheel has no way to choose the range, size and folder yet.
+- **Image Sequence** (video frames to PNG/OpenEXR) is Windows only for now, so the Linux wheel doesn't show it.
 
 Found a bug, or something that works differently from Windows? Please **[open an issue](../../issues)** and mention your distribution and desktop.
 
@@ -597,7 +596,7 @@ OGConverter/
 │       │   └── ToastNotificationWindow   # Completion & progress toasts
 │       ├── MainWindow.xaml           # Home, Settings, About (+ MainWindow.Templates.cs, .System.cs, .Dependencies.cs, .Updates.cs)
 │       └── Tests/                    # Self-test sections that need Office/WPF/Windows, and the --snapshot UI renderer
-│   └── OgConverter.Linux/            # The Avalonia app for Linux (og-converter), beta: same layout as the Windows app
+│   └── OgConverter.Linux/            # The Avalonia app for Linux (og-converter): same layout as the Windows app
 │       ├── Platform/Linux/           # Linux side of Platform: SkiaSharp imaging, PDFium, Tesseract OCR, wl-copy/xclip, xdg-open, …
 │       ├── Services/                 # D-Bus trigger (DBusService), WheelController, install, GNOME extension, file-manager menus, tray
 │       └── Wheel/, Views/, Controls/ # Ports of the Windows wheel, dialogs and controls (built-in renderers only, no plugins yet)
@@ -647,7 +646,7 @@ OGConverter/
 
 ## 🐧 Contributing
 
-The **Linux version** is out as a **beta**. Help is very welcome with what's left: renderer plugins on Linux, drag-and-tap on desktops
+Help is very welcome with what's left on the **Linux version**: renderer plugins on Linux, drag-and-tap on desktops
 other than GNOME (KDE, X11 sessions), AppImage packaging, and testing on other distributions. Open an issue or reach out through the
 portfolio link below.
 

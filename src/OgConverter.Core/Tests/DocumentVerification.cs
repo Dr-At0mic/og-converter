@@ -68,6 +68,13 @@ namespace OgConverter.Tests
                 Console.WriteLine($"     PDF → PPTX: {slides} slides, {pictures} pictures");
                 if (slides != 2 || pictures != 2)
                     throw new Exception($"PDF → PPTX has {slides} slides and {pictures} pictures, expected 2 each");
+                // The deck is the user's: the template's own author and dates must not end up in it
+                using var core = new StreamReader(package.GetEntry("docProps/core.xml")!.Open());
+                var properties = System.Xml.Linq.XDocument.Parse(core.ReadToEnd()).Root!.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value);
+                if (properties["creator"] != "" || properties["lastModifiedBy"] != "")
+                    throw new Exception("PDF → PPTX carries the template's author");
+                if (DateTime.UtcNow - DateTime.Parse(properties["created"]).ToUniversalTime() > TimeSpan.FromHours(1))
+                    throw new Exception("PDF → PPTX carries the template's date");
             }
             if (platform.CountPresentationSlides != null)
             {

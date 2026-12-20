@@ -129,11 +129,11 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="Width (px)" Style="{StaticResource Caption}" Margin="0,0,0,6" />
-                                    <TextBox x:Name="WidthBox" Style="{StaticResource NumberBox}" MaxLength="6" TextChanged="OnFieldChanged" />
+                                    <TextBox x:Name="WidthBox" Style="{StaticResource NumberBox}" MaxLength="6" TextChanged="OnSizeChanged" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Height (px)" Style="{StaticResource Caption}" Margin="0,0,0,6" />
-                                    <TextBox x:Name="HeightBox" Style="{StaticResource NumberBox}" MaxLength="6" TextChanged="OnFieldChanged" />
+                                    <TextBox x:Name="HeightBox" Style="{StaticResource NumberBox}" MaxLength="6" TextChanged="OnSizeChanged" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
                                     <TextBlock Text="Frame rate (fps)" Style="{StaticResource Caption}" Margin="0,0,0,6" />
@@ -141,7 +141,7 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock Style="{StaticResource SmallCaption}" Margin="0,8,0,0"
-                                       Text="Width and height default to the source size: set one to 0 to follow the other side's aspect ratio. Frame rate 0 keeps the source rate." />
+                                       Text="Width and height default to the source size; changing one adjusts the other to keep the shape, unless you type both. Frame rate 0 keeps the source rate." />
                         </StackPanel>
                     </Border>
 

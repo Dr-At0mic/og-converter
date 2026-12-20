@@ -55,14 +55,22 @@ namespace OgConverter.Services
             if (settings.OverwriteExisting && File.Exists(requestedFolder))
                 throw new InvalidOperationException($"The output path is a file: {requestedFolder}");
 
-            string? folder = null;
-            bool createdFolder = false;
+            string folder;
+            lock (InUseFolders)
+            {
+                folder = settings.OverwriteExisting && !InUseFolders.Contains(FolderKey(requestedFolder, baseName, ext))
+                    ? requestedFolder
+                    : NextAvailableFolder(requestedFolder, baseName, ext);
+                InUseFolders.Add(FolderKey(folder, baseName, ext));
+            }
+
+            bool createdFolder = !Directory.Exists(folder);
+            // Frames are written to a temporary subfolder and moved up at the end, so a failed or cancelled export leaves
+            // neither half a sequence nor a folder without its previous frames
+            string partial = Path.Combine(folder, ".og-" + Guid.NewGuid().ToString("N"));
             try
             {
-                folder = settings.OverwriteExisting ? requestedFolder : NextAvailableFolder(requestedFolder, baseName, ext);
-                createdFolder = !Directory.Exists(folder);
-                if (createdFolder) Directory.CreateDirectory(folder);
-                if (settings.OverwriteExisting) DeleteFrames(folder, baseName, ext);
+                Directory.CreateDirectory(partial);
 
                 var args = new List<string>
                 {
@@ -80,10 +88,12 @@ namespace OgConverter.Services
                 {
                     args.AddRange(new[] { "-c:v", "png", "-pix_fmt", options.BitDepth == 16 ? "rgb48be" : "rgb24" });
                 }
-                args.Add(Path.Combine(folder, $"{baseName}_%06d.{ext}"));
+                // FFmpeg reads % in the output path as a pattern, so a % in a folder name is doubled
+                args.Add(Path.Combine(partial.Replace("%", "%%"), $"%06d.{ext}"));
 
                 await MediaToolkit.RunAsync(ffmpeg, args, SelectedDuration(options, info), progress);
-                if (!HasAnyFrame(folder, baseName, ext))
+                var frames = Directory.GetFiles(partial, "*." + ext);
+                if (frames.Length == 0)
                 {
                     int estimated = EstimateFrames(info);
                     string range = options.LastFrame > 0
@@ -93,28 +103,32 @@ namespace OgConverter.Services
                         ? $"No frames were extracted: the video has about {estimated} frames, so the chosen range ({range}) is past the end."
                         : $"No frames were extracted: the chosen range ({range}) is past the end of the video.");
                 }
+
+                if (settings.OverwriteExisting) DeleteFrames(folder, baseName, ext);
+                foreach (string frame in frames)
+                    File.Move(frame, Path.Combine(folder, $"{baseName}_{Path.GetFileName(frame)}"), settings.OverwriteExisting);
                 return folder;
             }
-            catch
+            finally
             {
-                if (folder != null)
-                {
-                    DeleteFrames(folder, baseName, ext);
-                    if (createdFolder)
-                    {
-                        try
-                        {
-                            if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
-                        }
-                        catch
-                        {
-                            // Leaving an empty folder behind is harmless compared with the original error
-                        }
-                    }
-                }
-                throw;
+                // Best effort: a leftover temporary folder is harmless compared with the original error
+                try { if (Directory.Exists(partial)) Directory.Delete(partial, recursive: true); } catch { }
+                try { if (createdFolder && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder); } catch { }
+                lock (InUseFolders) InUseFolders.Remove(FolderKey(folder, baseName, ext));
             }
         }
+
+        /// <summary>
+        /// Folders an export is writing to now. Videos with the same name ("clip.mp4" and "clip.mov") in one batch would
+        /// otherwise pick the same folder and mix their frames.
+        /// </summary>
+        private static readonly HashSet<string> InUseFolders = new(Platform.PathComparer);
+
+        private static string FolderKey(string folder, string baseName, string ext) => Path.Combine(folder, $"{baseName}.{ext}");
+
+        /// <summary>True when nothing would clash: no frames of this video there, and no running export writing them.</summary>
+        private static bool IsFree(string folder, string baseName, string ext) =>
+            !File.Exists(folder) && !InUseFolders.Contains(FolderKey(folder, baseName, ext)) && !HasAnyFrame(folder, baseName, ext);
 
         private static void Validate(ImageSequenceOptions o)
         {
@@ -180,7 +194,7 @@ namespace OgConverter.Services
         /// <summary>The requested folder if it is free (or only holds unrelated files), else "name_1", "name_2"…</summary>
         private static string NextAvailableFolder(string folder, string baseName, string ext)
         {
-            if (!File.Exists(folder) && (!Directory.Exists(folder) || !HasAnyFrame(folder, baseName, ext))) return folder;
+            if (IsFree(folder, baseName, ext)) return folder;
 
             string trimmed = Path.TrimEndingDirectorySeparator(folder);
             string? parent = Path.GetDirectoryName(trimmed);
@@ -191,8 +205,7 @@ namespace OgConverter.Services
             for (int i = 1; ; i++)
             {
                 string candidate = Path.Combine(parent, $"{name}_{i}");
-                if (File.Exists(candidate)) continue;
-                if (!Directory.Exists(candidate) || !HasAnyFrame(candidate, baseName, ext)) return candidate;
+                if (IsFree(candidate, baseName, ext)) return candidate;
             }
         }
 

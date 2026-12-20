@@ -9,7 +9,7 @@ Thanks for improving this project!
 ## Building and testing
 
 The repository holds the shared engine (`src/OgConverter.Core`), the Windows app (`src/OgConverter.Windows`, WPF) and the
-Linux app (`src/OgConverter.Linux`, Avalonia, **beta**). You need the [.NET 10 SDK](https://dotnet.microsoft.com/).
+Linux app (`src/OgConverter.Linux`, Avalonia). You need the [.NET 10 SDK](https://dotnet.microsoft.com/).
 
 - **Windows:** `dotnet build og-converter.sln -c Release` builds all three. Then run the self-test directly (the app is a WinExe, so
   `dotnet run` hides its output): `src\OgConverter.Windows\bin\Release\net10.0-windows10.0.19041.0\og-converter.exe --test`.
@@ -21,5 +21,5 @@ projects behind the interfaces in `Core/Platform`. Changes made for Linux must n
 
 ## Reporting bugs
 
-Open an issue with what you did, what you expected and what happened. For the Linux beta, include your distribution, desktop
+Open an issue with what you did, what you expected and what happened. For the Linux app, include your distribution, desktop
 (GNOME, KDE…) and whether it's Wayland or X11.

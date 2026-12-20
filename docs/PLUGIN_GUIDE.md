@@ -4,7 +4,7 @@ This guide walks you through creating a **wheel template** for OG Converter, fro
 
 > Looking for a quick lookup table instead? See [TEMPLATES.md](TEMPLATES.md).
 >
-> 🐧 **Linux (beta):** Part 1 (templates without code) works on Linux too; the templates folder there is
+> 🐧 **Linux:** Part 1 (templates without code) works on Linux too; the templates folder there is
 > `~/.config/OGConverter/Templates`. Part 2 (renderer plugins) is **Windows only for now**: plugins are built on WPF, and the Linux app
 > can't load them yet, so on Linux a plugin template is drawn with the classic ring. Linux plugin support is being worked on and will be
 > sorted out soon.

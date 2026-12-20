@@ -24,6 +24,7 @@ namespace OgConverter.Views
 
         private bool _building = true;
         private bool _folderEdited;
+        private bool _widthEdited, _heightEdited;
         private bool _probing;
         private string? _loadError;
         private string? _loadNote;
@@ -146,7 +147,7 @@ namespace OgConverter.Views
                 {
                     BitDepthCombo.Items.Add(new ComboBoxItem { Content = "32-bit float (RGB)", Tag = 32 });
                     BitDepthCombo.SelectedIndex = 0;
-                    FormatNote.Text = "OpenEXR: 32-bit float frames with linear RGB channels, ready for compositing and grading.";
+                    FormatNote.Text = "OpenEXR: 32-bit float RGB frames for compositing and grading. They keep the video's own gamma (not converted to linear).";
                     BitDepthNote.Text = "OpenEXR is always 32-bit float here, with separate R, G and B channels.";
                 }
 
@@ -177,6 +178,31 @@ namespace OgConverter.Views
         private void OnFieldChanged(object sender, TextChangedEventArgs e)
         {
             if (_building) return;
+            Refresh();
+        }
+
+        /// <summary>Changing one side follows the video's shape on the other, until that one is typed in too.</summary>
+        private void OnSizeChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_building) return;
+            bool isWidth = sender == WidthBox;
+            if (isWidth) _widthEdited = true;
+            else _heightEdited = true;
+
+            if (_sourceWidth > 0 && _sourceHeight > 0 && !(isWidth ? _heightEdited : _widthEdited)
+                && TryReadWhole(isWidth ? WidthBox.Text : HeightBox.Text, out int side))
+            {
+                double other = isWidth ? (double)side * _sourceHeight / _sourceWidth : (double)side * _sourceWidth / _sourceHeight;
+                _building = true;
+                try
+                {
+                    (isWidth ? HeightBox : WidthBox).Text = (side == 0 ? 0 : Math.Max(1, Math.Round(other))).ToString(CultureInfo.InvariantCulture);
+                }
+                finally
+                {
+                    _building = false;
+                }
+            }
             Refresh();
         }
 

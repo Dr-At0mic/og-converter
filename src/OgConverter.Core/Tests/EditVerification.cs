@@ -39,9 +39,10 @@ namespace OgConverter.Tests
                     throw new Exception($"Crop {ext} failed");
             }
 
-            // Image Sequence shows up in the video Tools wheel even without FFmpeg
+            // Image Sequence shows up in the video Tools wheel even without FFmpeg, but only where its dialog exists (Windows)
             var seqTools = FormatRegistry.GetWheelItems(Path.Combine(tempDir, "wheel-clip.mp4"), WheelMode.Tools);
-            if (!seqTools.Any(i => i.Id == ImageSequenceService.ToolId)) throw new Exception("Image Sequence missing from the video Tools wheel");
+            if (seqTools.Any(i => i.Id == ImageSequenceService.ToolId) != OperatingSystem.IsWindows())
+                throw new Exception("Image Sequence should be in the video Tools wheel on Windows only");
 
             if (engine.FFmpegPath == null)
             {
@@ -180,6 +181,32 @@ namespace OgConverter.Tests
             if (!overwritten.IsSuccess || stalePngs.Length != 10 || File.Exists(Path.Combine(staleFolder, "seq_source_000099.png"))
                 || !File.Exists(Path.Combine(staleFolder, "notes.txt")) || Path.GetFileName(stalePngs[0]) != "seq_source_000001.png")
                 throw new Exception("Overwrite image sequence failed");
+
+            // A failed export keeps the frames that were there, also with overwrite on
+            var failedOverwrite = await engine.ExecuteAsync(seqMp4, seqItem, overwriteSettings,
+                new ToolParameters { ImageSequence = new ImageSequenceOptions { Format = ImageSequenceFormat.Png, BitDepth = 8, FirstFrame = 50, OutputDirectory = staleFolder } });
+            if (failedOverwrite.IsSuccess || Directory.GetFiles(staleFolder, "*.png").Length != 10 || Directory.GetDirectories(staleFolder).Length != 0)
+                throw new Exception("A failed overwrite should keep the previous frames");
+
+            // % in the file and folder name isn't an FFmpeg pattern
+            string percentMp4 = Path.Combine(tempDir, "50% off %03d.mp4");
+            File.Copy(seqMp4, percentMp4);
+            string percentFolder = Path.Combine(tempDir, "100% %d frames");
+            var percent = await engine.ExecuteAsync(percentMp4, seqItem, seqSettings,
+                new ToolParameters { ImageSequence = new ImageSequenceOptions { Format = ImageSequenceFormat.Png, BitDepth = 8, OutputDirectory = percentFolder } });
+            Console.WriteLine($"     Image Sequence %    Success={percent.IsSuccess} {percent.ErrorMessage}");
+            if (!percent.IsSuccess || Directory.GetFiles(percentFolder).Length != 10 || !File.Exists(Path.Combine(percentFolder, "50% off %03d_000010.png")))
+                throw new Exception("Image sequence with % in its names failed");
+
+            // Two videos with the same name exported at once, with overwrite off and on, each get their own folder
+            foreach (bool overwrite in new[] { false, true })
+            {
+                string sameFolder = Path.Combine(tempDir, "seq_same_" + overwrite);
+                var both = await Task.WhenAll(new[] { seqMp4, seqMov }.Select(video => engine.ExecuteAsync(video, seqItem, new AppSettings { OverwriteExisting = overwrite },
+                    new ToolParameters { ImageSequence = new ImageSequenceOptions { Format = ImageSequenceFormat.Png, BitDepth = 8, OutputDirectory = sameFolder } })));
+                if (both.Any(j => !j.IsSuccess || Directory.GetFiles(j.TargetPath).Length != 10) || both[0].TargetPath == both[1].TargetPath)
+                    throw new Exception("Same-named videos should be exported to separate folders");
+            }
 
             // Invalid options are rejected before FFmpeg runs
             var invalidSeqOptions = new[]

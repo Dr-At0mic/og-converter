@@ -14,7 +14,7 @@ OG Converter ships with five:
 
 Pick one in **Settings › Wheel templates** (hover a card to preview its animation) or from the switcher on **Home**.
 
-> 🐧 **Linux (beta):** the five built-ins and every `template.json` / `.ogtemplate` template work the same on Linux. Renderer plugins
+> 🐧 **Linux:** the five built-ins and every `template.json` / `.ogtemplate` template work the same on Linux. Renderer plugins
 > (`.dll`) are **Windows only for now**: they're built on WPF, and the Linux app can't load plugins yet, so a template that ships one
 > is drawn with the `ring` renderer there. This will be sorted out soon; please [report](../../../issues) anything else that looks off.
 
