@@ -490,6 +490,17 @@ namespace OgConverter.Services
                 return;
             }
 
+            // Image Sequence: numbered PNG or OpenEXR frames from a video (choices come from the Image Sequence dialog)
+            if (job.Option.Id == ImageSequenceService.ToolId)
+            {
+                if (!IsFFmpegAvailable) throw new InvalidOperationException("FFmpeg is required to export image sequences.");
+                var seqOptions = job.Parameters?.ImageSequence ?? throw new InvalidOperationException("No image sequence options were chosen.");
+                job.TargetPath = await ImageSequenceService.ExportAsync(_ffmpegPath!, job.SourcePath, settings, seqOptions, progress);
+                job.TargetFormat = ImageSequenceService.TargetFormat(seqOptions.Format);
+                job.IsSuccess = true;
+                return;
+            }
+
             // Extract Archive
             if (job.Option.Id == "tool_extract")
             {
@@ -1187,7 +1198,8 @@ namespace OgConverter.Services
                 GetOutputDirectory(job.SourcePath, settings));
         }
 
-        private static string GetOutputDirectory(string sourcePath, AppSettings settings)
+        /// <summary>Where results go when the user hasn't picked another folder: beside the source, or the custom folder.</summary>
+        public static string GetOutputDirectory(string sourcePath, AppSettings settings)
         {
             string dir = settings.SaveInSameDirectory
                 ? (Path.GetDirectoryName(sourcePath.TrimEnd('\\', '/')) ?? Environment.GetFolderPath(Environment.SpecialFolder.Desktop))
