@@ -83,6 +83,8 @@ namespace OgConverter
             UpdateWheelScaleLabel(s.WheelScale);
             SoundFeedbackCheck.IsChecked = s.SoundFeedbackEnabled;
             CloseOnReleaseCheck.IsChecked = s.CloseWheelOnKeyRelease;
+            ShakeToOpenCheck.IsChecked = s.ShakeToOpenWheel;
+            _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
             _overlay.SetHoldToUse(s.CloseWheelOnKeyRelease);
             SoundService.Instance.IsEnabled = s.SoundFeedbackEnabled;
             ShowKeyHintsCheck.IsChecked = s.ShowKeyHints;
@@ -166,6 +168,14 @@ namespace OgConverter
                 // the drag check sees files or folders
                 if (_dragProbe.IsVisible) _dragProbe.Mode = mode;
                 else if (!DragProbeWindow.FullScreenAppInFront) _dragProbe.Begin(mode, screenPt);
+            };
+
+            _hookService.DragShakeRequested += screenPt =>
+            {
+                if (!_settingsService.Current.ShakeToOpenWheel) return;
+                if (_overlay.IsVisible || _dragProbe.IsVisible || DragProbeWindow.FullScreenAppInFront) return;
+                // Same drag check as a key tap: only a real file/folder drag opens Convert
+                _dragProbe.Begin(WheelMode.Convert, screenPt);
             };
 
             _dragProbe.FileDragConfirmed += (mode, screenPt, files) =>
@@ -797,6 +807,8 @@ namespace OgConverter
             s.OverwriteExisting = OverwriteCheck.IsChecked == true;
             s.SoundFeedbackEnabled = SoundFeedbackCheck.IsChecked == true;
             s.CloseWheelOnKeyRelease = CloseOnReleaseCheck.IsChecked == true;
+            s.ShakeToOpenWheel = ShakeToOpenCheck.IsChecked == true;
+            _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
             _overlay.SetHoldToUse(s.CloseWheelOnKeyRelease);
             s.ReduceMotion = ReduceMotionCheck.IsChecked == true;
             RadialWheelCanvas.ReduceMotion = s.ReduceMotion;

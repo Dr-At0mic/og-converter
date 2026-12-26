@@ -418,6 +418,9 @@ namespace OgConverter.Models
         /// </summary>
         public bool CloseWheelOnKeyRelease { get; set; } = false;
 
+        /// <summary>Shaking the mouse during a file drag opens the Convert wheel without pressing a key (Windows).</summary>
+        public bool ShakeToOpenWheel { get; set; } = true;
+
         /// <summary>Last choices made in the Compress dialog, keyed by <see cref="CompressionKind"/> name.</summary>
         public System.Collections.Generic.Dictionary<string, CompressionOptions> LastCompression { get; set; } = new();
 
