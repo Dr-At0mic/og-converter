@@ -77,6 +77,14 @@ namespace OgConverter.Services
         }
         private bool _shakeToOpenWheel = true;
 
+        /// <summary>How easily a shake counts, 1–5 (Settings › Advanced); used from the next drag on.</summary>
+        public int ShakeSensitivity
+        {
+            get => Volatile.Read(ref _shakeSensitivity);
+            set => Volatile.Write(ref _shakeSensitivity, value);
+        }
+        private int _shakeSensitivity = DragShakeDetector.DefaultSensitivity;
+
         private Thread? _hookThread;
         private uint _hookThreadId;
         private Dispatcher? _ui;
@@ -250,6 +258,11 @@ namespace OgConverter.Services
                 {
                     _buttonDownPt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).pt;
                     _buttonDownSeen = true;
+                    if (ShakeToOpenWheel)
+                    {
+                        _shakeDetector.Scale = ScaleAt(_buttonDownPt);
+                        _shakeDetector.MinLegDistance = DragShakeDetector.LegDistanceFor(ShakeSensitivity);
+                    }
                     _shakeDetector.Reset();
                     _shakeFiredThisDrag = false;
                 }
@@ -283,6 +296,10 @@ namespace OgConverter.Services
             return Math.Abs(cursor.X - _buttonDownPt.X) > GetSystemMetrics(SM_CXDRAG) / 2 ||
                    Math.Abs(cursor.Y - _buttonDownPt.Y) > GetSystemMetrics(SM_CYDRAG) / 2;
         }
+
+        /// <summary>Scaling of the display at a point (1.5 at 150%); 1 when Windows can't tell.</summary>
+        private static double ScaleAt(POINT point) =>
+            GetDpiForMonitor(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST), 0, out uint dpi, out _) == 0 && dpi > 0 ? dpi / 96.0 : 1;
 
         private WheelMode? GetModeForVk(int vk)
         {
@@ -385,5 +402,13 @@ namespace OgConverter.Services
 
         [DllImport("user32.dll")]
         private static extern int GetSystemMetrics(int index);
+
+        private const uint MONITOR_DEFAULTTONEAREST = 2;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+
+        [DllImport("shcore.dll")]
+        private static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
     }
 }

@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 > **Platform support:** **Windows** 10 (1809+) / 11, and **Linux**, x64.
 >
 > 🐧 **On Linux**, converting, Tools, Actions, the wheel, the dashboard and the dialogs all work. A few things are Windows only for
-> now, such as templates that ship a renderer **plugin** (`.dll`) and **Image Sequence**: see [Linux](#-linux) for the full list.
+> now, such as templates that ship a renderer **plugin** (`.dll`), **Image Sequence** and **drag and shake**: see [Linux](#-linux) for the full list.
 > If you notice anything off, please **[report the bug](../../issues)**.
 
 > **Project status:** this is **not a fully optimized release** yet. What it does aim for is staying light while it waits in the background.
@@ -66,7 +66,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 
 Start dragging a file in File Explorer, then tap a key while still holding the mouse button. The wheel opens at your cursor; drop on a slice to run it. Each key can be rebound on the Home screen.
 
-**Or shake while dragging** (Windows): keep holding the mouse button and move the pointer quickly left and right (or up and down) a few times. The **Convert** wheel opens at your cursor with no key press. It only reacts to real file or folder drags, so playing a game or selecting text doesn't open it. Turn it off in **Settings › Advanced › Shake while dragging**.
+**Or shake while dragging** (Windows): keep holding the mouse button and move the pointer quickly left and right (or up and down) a few times. The **Convert** wheel opens at your cursor with no key press. It only reacts to real file or folder drags, so playing a game or selecting text doesn't open it. Turn it off, or set how hard you have to shake, in **Settings › Advanced**.
 
 **In a code editor** (VS Code, Cursor, Windsurf, Antigravity and other VS Code-based editors), press and hold on a file or folder in the editor's file tree and tap the key the same way. OG Converter reads the item under the cursor (or the selected one) from the editor's accessibility tree, so it works even before the drag starts. Other editors work by dragging the file onto the wheel.
 
@@ -311,6 +311,7 @@ Open the dashboard from the tray or taskbar and pick **Settings**. Changes are s
 | | Check for updates | Finds the latest release, shows what's new, then downloads, verifies and restarts. Only contacts GitHub when you click |
 | **Advanced** | Shortcut hints under the wheel | Show the `Shift · Ctrl · Alt · Esc` bar under the wheel (off by default) |
 | | Shake while dragging (Windows) | Open the Convert wheel by shaking the mouse during a file drag (on by default) |
+| | Shake sensitivity (Windows) | Five steps, from a big shake to a small one |
 | | Reduce motion | Show the wheel instantly, without open, switch and hover animations |
 | **Engine** | FFmpeg, Office documents, Browser, PDF | Shows **Ready** or **Not found** for each engine and which path or app it uses, with **Install** buttons for FFmpeg and LibreOffice |
 
@@ -487,6 +488,7 @@ Protect/Unlock, PDF split/merge, Crop, Trim), notifications, the tray icon, soun
   with its own buttons; on Linux that's planned for a later release.
 - Microsoft Office, winget, Windows OCR and Unblock are Windows features; on Linux, LibreOffice handles Office files and Tesseract reads text.
 - **Image Sequence** (video frames to PNG/OpenEXR) is Windows only for now, so the Linux wheel doesn't show it.
+- **Drag and shake** is Windows only for now; on Linux, tap the key while dragging.
 
 Found a bug, or something that works differently from Windows? Please **[open an issue](../../issues)** and mention your distribution and desktop.
 

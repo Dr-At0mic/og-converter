@@ -421,6 +421,9 @@ namespace OgConverter.Models
         /// <summary>Shaking the mouse during a file drag opens the Convert wheel without pressing a key (Windows).</summary>
         public bool ShakeToOpenWheel { get; set; } = true;
 
+        /// <summary>How easily a shake opens the wheel: 1 (needs a big shake) to 5 (a small one is enough).</summary>
+        public int ShakeSensitivity { get; set; } = OgConverter.Services.DragShakeDetector.DefaultSensitivity;
+
         /// <summary>Last choices made in the Compress dialog, keyed by <see cref="CompressionKind"/> name.</summary>
         public System.Collections.Generic.Dictionary<string, CompressionOptions> LastCompression { get; set; } = new();
 

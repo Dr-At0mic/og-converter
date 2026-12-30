@@ -85,6 +85,9 @@ namespace OgConverter
             CloseOnReleaseCheck.IsChecked = s.CloseWheelOnKeyRelease;
             ShakeToOpenCheck.IsChecked = s.ShakeToOpenWheel;
             _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
+            ShakeSensitivitySlider.Value = s.ShakeSensitivity;
+            _hookService.ShakeSensitivity = s.ShakeSensitivity;
+            UpdateShakeSensitivityUi(s.ShakeSensitivity);
             _overlay.SetHoldToUse(s.CloseWheelOnKeyRelease);
             SoundService.Instance.IsEnabled = s.SoundFeedbackEnabled;
             ShowKeyHintsCheck.IsChecked = s.ShowKeyHints;
@@ -809,6 +812,7 @@ namespace OgConverter
             s.CloseWheelOnKeyRelease = CloseOnReleaseCheck.IsChecked == true;
             s.ShakeToOpenWheel = ShakeToOpenCheck.IsChecked == true;
             _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
+            UpdateShakeSensitivityUi(s.ShakeSensitivity);
             _overlay.SetHoldToUse(s.CloseWheelOnKeyRelease);
             s.ReduceMotion = ReduceMotionCheck.IsChecked == true;
             RadialWheelCanvas.ReduceMotion = s.ReduceMotion;
@@ -826,6 +830,31 @@ namespace OgConverter
             }
 
             _settingsService.SaveSettings(s);
+        }
+
+        private void OnShakeSensitivityChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_overlay == null || ShakeSensitivityText == null || _loadingSettings) return;
+
+            int step = (int)Math.Round(e.NewValue);
+            UpdateShakeSensitivityUi(step);
+            _hookService.ShakeSensitivity = step;
+            _settingsService.Current.ShakeSensitivity = step;
+            _settingsService.SaveSettings(_settingsService.Current);
+        }
+
+        private void UpdateShakeSensitivityUi(int step)
+        {
+            ShakeSensitivityRow.IsEnabled = ShakeToOpenCheck.IsChecked == true;
+            ShakeSensitivityRow.Opacity = ShakeSensitivityRow.IsEnabled ? 1 : 0.5;
+            ShakeSensitivityText.Text = step switch
+            {
+                <= 1 => "Lowest",
+                2 => "Low",
+                3 => "Standard",
+                4 => "High",
+                _ => "Highest"
+            };
         }
 
         private void OnWheelScaleSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

@@ -47,6 +47,41 @@ namespace OgConverter.Tests
             }
             Check(!jitterFired, "drag with small jitter does not trigger");
 
+            // Hesitating over where to drop a file is not a shake.
+            foreach (int wobble in new[] { 30, 60 })
+            {
+                detector.Reset();
+                now = 0;
+                fired = FeedPath(detector, ref now, stepMs, x => x, new[] { 0, wobble, 0, wobble, 0 }, null);
+                Check(!fired, $"{wobble} px wobble does not trigger");
+            }
+
+            // At 200% scaling the same hand movement covers twice the pixels.
+            detector.Scale = 2;
+            detector.Reset();
+            now = 0;
+            fired = FeedPath(detector, ref now, stepMs, x => x, new[] { 0, 120, 0, 120, 0 }, null);
+            Check(!fired, "120 px wobble at 200% scaling does not trigger");
+            detector.Reset();
+            now = 0;
+            fired = FeedPath(detector, ref now, 12, x => x, new[] { 0, 240, 0, 240, 0 }, null);
+            Check(fired, "240 px shake at 200% scaling triggers");
+            detector.Scale = 1;
+
+            // Sensitivity: a 100 px shake is enough from the middle step up, a 50 px one only at the highest.
+            foreach (var (size, lowest) in new[] { (100, 3), (50, 5) })
+            {
+                for (int step = 1; step <= 5; step++)
+                {
+                    detector.MinLegDistance = DragShakeDetector.LegDistanceFor(step);
+                    detector.Reset();
+                    now = 0;
+                    fired = FeedPath(detector, ref now, stepMs, x => x, new[] { 0, size, 0, size, 0 }, null);
+                    Check(fired == step >= lowest, $"{size} px shake at sensitivity {step} {(step >= lowest ? "triggers" : "does not trigger")}");
+                }
+            }
+            detector.MinLegDistance = DragShakeDetector.LegDistanceFor(DragShakeDetector.DefaultSensitivity);
+
             // A straight drag is not a shake.
             detector.Reset();
             now = 0;

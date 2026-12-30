@@ -722,6 +722,23 @@
                                           Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
                             </Grid>
                             <Border Style="{StaticResource RowDivider}" />
+                            <Grid x:Name="ShakeSensitivityRow" Style="{StaticResource SettingRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Shake sensitivity" FontWeight="SemiBold" />
+                                    <TextBlock Text="Lower it if the wheel opens by accident; raise it if you have to shake too hard" Style="{StaticResource Caption}" Margin="0,2,24,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ShakeSensitivityText" Text="Standard" Style="{StaticResource Caption}" Width="110" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                    <Slider x:Name="ShakeSensitivitySlider" Width="200" Minimum="1" Maximum="5" Value="3" SmallChange="1" LargeChange="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center" ValueChanged="OnShakeSensitivityChanged" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Style="{StaticResource RowDivider}" />
                             <Grid Style="{StaticResource SettingRow}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="32" />

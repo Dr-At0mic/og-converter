@@ -109,7 +109,7 @@ jobs:
             "**Linux:** download **og-converter-$tag-linux-x64.tar.gz**, then ``tar -xzf`` it and run ``./og-converter``. Install it from **Settings > System**, and on GNOME turn on drag-and-tap in **Settings > Desktop integration**.", "",
             "## What's new", "", $notes, "",
             "## Not on Linux yet", "",
-            "Renderer plugins (``.dll``) for templates, Image Sequence and converting several files per drag are Windows only for now. Drag-and-tap needs GNOME (other desktops: the file manager's right-click menu), and Linux copies don't update themselves yet. If you notice anything else, please open an issue.", "",
+            "Renderer plugins (``.dll``) for templates, Image Sequence, drag and shake, and converting several files per drag are Windows only for now. Drag-and-tap needs GNOME (other desktops: the file manager's right-click menu), and Linux copies don't update themselves yet. If you notice anything else, please open an issue.", "",
             "## Requirements", "",
             "- Windows: Windows 10 (1809) or later. Media features (video, audio, GIF, WebP/AVIF/JPEG XL) need FFmpeg: ``winget install Gyan.FFmpeg``",
             "- Linux: 64-bit, glibc. Optional tools (Ubuntu): ``sudo apt install ffmpeg libreoffice chromium tesseract-ocr tesseract-ocr-eng 7zip libarchive-tools wl-clipboard xclip poppler-utils libheif-examples``",
