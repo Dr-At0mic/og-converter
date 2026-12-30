@@ -45,6 +45,8 @@ namespace OgConverter.Services
         private IntPtr _mouseHookId = IntPtr.Zero;
 
         public event Action<WheelMode, Point, string?>? TriggerWheelRequested;
+        /// <summary>The pointer shook back and forth during a drag: validate it as a file drag and open Convert.</summary>
+        public event Action<Point>? DragShakeRequested;
         public event Action? DismissWheelRequested;
         public event Action? MouseReleased;
 
@@ -66,6 +68,14 @@ namespace OgConverter.Services
             set => Volatile.Write(ref _trackMouse, value);
         }
         private bool _trackMouse;
+
+        /// <summary>Whether a left-button drag may open Convert by shaking the pointer (Settings › Advanced).</summary>
+        public bool ShakeToOpenWheel
+        {
+            get => Volatile.Read(ref _shakeToOpenWheel);
+            set => Volatile.Write(ref _shakeToOpenWheel, value);
+        }
+        private bool _shakeToOpenWheel = true;
 
         private Thread? _hookThread;
         private uint _hookThreadId;
@@ -145,6 +155,10 @@ namespace OgConverter.Services
         private bool _buttonDownSeen;
         private POINT _buttonDownPt;
 
+        // Shake detection also runs on the hook thread so plain mouse movement never wakes the UI thread.
+        private readonly DragShakeDetector _shakeDetector = new();
+        private bool _shakeFiredThisDrag;
+
         private IntPtr KeyboardHookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
             if (nCode >= 0)
@@ -156,6 +170,8 @@ namespace OgConverter.Services
                     if (vkCode == VK_ESCAPE)
                     {
                         _lastModifierVk = 0;
+                        _shakeDetector.Reset();
+                        _shakeFiredThisDrag = true;
                         Post(() => DismissWheelRequested?.Invoke());
                     }
                     else if (IsConfiguredModifierKey(vkCode))
@@ -173,6 +189,9 @@ namespace OgConverter.Services
                         bool isDragging = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 && MovedPastDragThreshold(cursorPt);
                         if (isDragging)
                         {
+                            // A wheel shortcut already handled this drag; a later shake must not open it again.
+                            _shakeDetector.Reset();
+                            _shakeFiredThisDrag = true;
                             WheelMode mode = GetModeForVk(vkCode) ?? WheelMode.Convert;
                             var screenPoint = new Point(cursorPt.X, cursorPt.Y);
                             Post(() => TriggerWheelRequested?.Invoke(mode, screenPoint, null));
@@ -205,23 +224,41 @@ namespace OgConverter.Services
             {
                 if (wParam == (IntPtr)WM_MOUSEMOVE)
                 {
-                    if (TrackMouse)
+                    bool trackMouse = TrackMouse;
+                    bool watchShake = ShakeToOpenWheel && _buttonDownSeen && !_shakeFiredThisDrag;
+                    if (trackMouse || watchShake)
                     {
                         var hookStruct = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-                        Interlocked.Exchange(ref _pendingMove, ((long)hookStruct.pt.X << 32) | (uint)hookStruct.pt.Y);
-                        // Coalesce: one queued dispatch carries the latest position, however many moves arrive meanwhile
-                        if (Interlocked.Exchange(ref _moveQueued, 1) == 0) Post(FlushMouseMove);
+                        if (watchShake && MovedPastDragThreshold(hookStruct.pt) &&
+                            _shakeDetector.Track(hookStruct.pt.X, hookStruct.pt.Y, Environment.TickCount64))
+                        {
+                            // One probe per drag; it still only opens the wheel once Windows offers it real files.
+                            _shakeFiredThisDrag = true;
+                            var screenPoint = new Point(hookStruct.pt.X, hookStruct.pt.Y);
+                            Post(() => DragShakeRequested?.Invoke(screenPoint));
+                        }
+
+                        if (trackMouse)
+                        {
+                            Interlocked.Exchange(ref _pendingMove, ((long)hookStruct.pt.X << 32) | (uint)hookStruct.pt.Y);
+                            // Coalesce: one queued dispatch carries the latest position, however many moves arrive meanwhile
+                            if (Interlocked.Exchange(ref _moveQueued, 1) == 0) Post(FlushMouseMove);
+                        }
                     }
                 }
                 else if (wParam == (IntPtr)WM_LBUTTONDOWN)
                 {
                     _buttonDownPt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).pt;
                     _buttonDownSeen = true;
+                    _shakeDetector.Reset();
+                    _shakeFiredThisDrag = false;
                 }
                 else if (wParam == (IntPtr)WM_LBUTTONUP)
                 {
                     _lastModifierVk = 0;
                     _buttonDownSeen = false;
+                    _shakeDetector.Reset();
+                    _shakeFiredThisDrag = false;
                     if (TrackMouse) Post(() => MouseReleased?.Invoke());
                 }
             }

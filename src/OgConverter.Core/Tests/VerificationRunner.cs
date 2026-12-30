@@ -86,6 +86,7 @@ namespace OgConverter.Tests
                         Console.WriteLine("[24] Wheel requests");
                         await RunOrSkipAsync("wheel requests", platform.WheelRequests, f => { f(); return Task.CompletedTask; });
                     }
+                    if (Array.IndexOf(only, "shake") >= 0) DragShakeVerification.Run();
                     Console.WriteLine("=== SELECTED VERIFICATION TESTS PASSED ===");
                     return;
                 }
@@ -268,6 +269,7 @@ namespace OgConverter.Tests
                 await BackgroundRemovalVerification.RunAsync(engine, settings, tempDir);
                 await RunOrSkipAsync("drag sources", platform.DragDrop, f => { f(tempDir); return Task.CompletedTask; });
                 await RunOrSkipAsync("wheel requests", platform.WheelRequests, f => { f(); return Task.CompletedTask; });
+                DragShakeVerification.Run();
                 await MarkdownVerification.RunAsync(engine, settings, tempDir, testPng);
                 await EverydayVerification.RunAsync(engine, settings, tempDir, platform);
                 await BatchVerification.RunAsync(engine, settings, tempDir);

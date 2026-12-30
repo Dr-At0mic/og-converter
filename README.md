@@ -5,7 +5,7 @@ https://github.com/user-attachments/assets/41b370b5-cd31-4d88-9abf-65ef121058ce
 
 *Powered by pure boredom, caffeine, and living in a world with no superpowers, no magic, and no zombie apocalypse to save us from desk jobs.*
 
-Drag a file anywhere in Windows (or in your Linux file manager), tap your configured hotkey (e.g. **Shift**), and drop. Turn files into the formats you need without breaking your flow. Everything happens 100% locally on your PC.
+Drag a file anywhere in Windows (or in your Linux file manager), tap your configured hotkey (e.g. **Shift**), or shake the mouse while dragging (Windows), and drop. Turn files into the formats you need without breaking your flow. Everything happens 100% locally on your PC.
 
 ### 🎬 See it in action
 
@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 
 ## ✨ Key Features
 
-- **Zero-Click Drag & Drop**: Drag a file from File Explorer, the Desktop or your **code editor's file tree** (VS Code, Cursor, Windsurf, Antigravity), tap a modifier key, and the radial wheel appears right at your cursor.
+- **Zero-Click Drag & Drop**: Drag a file from File Explorer, the Desktop or your **code editor's file tree** (VS Code, Cursor, Windsurf, Antigravity), tap a modifier key, and the radial wheel appears right at your cursor. On Windows you can also **shake the mouse while dragging** to open the Convert wheel without touching the keyboard.
 - **Three wheels, rebindable keys** (**Shift**, **Ctrl**, **Alt**, **Win**, **Space**):
   - `⇧ Shift`: **Convert**: images (incl. iPhone **HEIC** and **SVG**), video, audio, PDF, Word/Excel/PowerPoint, OpenDocument, Markdown/README, **web pages (HTML → PDF or a full-page picture)**, archives (ZIP, 7z, RAR, TAR, GZ…).
   - `Ctrl`: **Tools**: Compress, **Crop** (images & video, on a live preview), **Trim** (video, start to end), **Rotate**, **Remove Background** (on-device cutout), **Extract Text (OCR)**, video **Snapshot**, **Image Sequence** (frames to PNG/OpenEXR), resize, grayscale, remove EXIF, mute, 720p, PDF split/merge/rotate/protect, and more.
@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 - **Extract Text (OCR)** from screenshots, photos of documents and scanned PDFs, with the OCR engine built into Windows. Copied, ready to paste.
 - **Password protection**: PDF (AES-256), Office (Agile AES-256), encrypted `.ogx` files (AES-256-GCM / ChaCha20-Poly1305 + Argon2id), password-protected ZIP, 7z and RAR archives (7z/RAR can hide the file names too).
 - **Wheel templates**: OG Classic, macOS-style **Aqua** and **Graphite**, Dock-style **Orbit** and synthwave **Neon Night**, each with its own shapes, animations and sounds. The whole app re-themes to match. Make your own with a `template.json` or a renderer plugin: see [docs/TEMPLATES.md](docs/TEMPLATES.md).
-- **Settings**: output folder, wheel size (40–135%), close-on-key-release, sound feedback, overwrite behaviour, toasts, shortcut hint bar, reduce motion (see [Settings](#️-settings)).
+- **Settings**: output folder, wheel size (40–135%), close-on-key-release, shake-while-dragging, sound feedback, overwrite behaviour, toasts, shortcut hint bar, reduce motion (see [Settings](#️-settings)).
 - **Run portable or install**: the exe runs as-is; **Settings › System › Install** (or the banner on Home) installs it per-user (no admin), adds it to Start and Windows Settings › Apps, and can **start it with Windows** straight to the tray.
 - **100% Offline & Private**: no uploads, no telemetry, no account.
 - **System Tray**: sits quietly in the notification area (≈64 MB private memory when idle).
@@ -65,6 +65,8 @@ https://github.com/user-attachments/assets/22a06ab1-d5d4-4027-9332-6b280cf2b70c
 ## ⌨️ Shortcuts
 
 Start dragging a file in File Explorer, then tap a key while still holding the mouse button. The wheel opens at your cursor; drop on a slice to run it. Each key can be rebound on the Home screen.
+
+**Or shake while dragging** (Windows): keep holding the mouse button and move the pointer quickly left and right (or up and down) a few times. The **Convert** wheel opens at your cursor with no key press. It only reacts to real file or folder drags, so playing a game or selecting text doesn't open it. Turn it off in **Settings › Advanced › Shake while dragging**.
 
 **In a code editor** (VS Code, Cursor, Windsurf, Antigravity and other VS Code-based editors), press and hold on a file or folder in the editor's file tree and tap the key the same way. OG Converter reads the item under the cursor (or the selected one) from the editor's accessibility tree, so it works even before the drag starts. Other editors work by dragging the file onto the wheel.
 
@@ -308,6 +310,7 @@ Open the dashboard from the tray or taskbar and pick **Settings**. Changes are s
 | | Start with Windows | Opens quietly in the tray when you sign in |
 | | Check for updates | Finds the latest release, shows what's new, then downloads, verifies and restarts. Only contacts GitHub when you click |
 | **Advanced** | Shortcut hints under the wheel | Show the `Shift · Ctrl · Alt · Esc` bar under the wheel (off by default) |
+| | Shake while dragging (Windows) | Open the Convert wheel by shaking the mouse during a file drag (on by default) |
 | | Reduce motion | Show the wheel instantly, without open, switch and hover animations |
 | **Engine** | FFmpeg, Office documents, Browser, PDF | Shows **Ready** or **Not found** for each engine and which path or app it uses, with **Install** buttons for FFmpeg and LibreOffice |
 
