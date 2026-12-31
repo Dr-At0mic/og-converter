@@ -557,6 +557,14 @@ namespace OgConverter.Services
                 return;
             }
 
+            // 720p: scale a bigger video down
+            if (job.Option.Id == "tool_720p")
+            {
+                if (!IsFFmpegAvailable) throw new InvalidOperationException("FFmpeg is required to scale videos.");
+                job.TargetPath = await MediaEditService.ScaleTo720Async(_ffmpegPath!, job.SourcePath, (ext, suffix) => GetTargetFilePath(job.SourcePath, ext, settings, suffix), progress);
+                return;
+            }
+
             // SHA-256
             if (job.Option.Id == "tool_sha256")
             {
@@ -621,7 +629,6 @@ namespace OgConverter.Services
                 "tool_strip_meta" => new[] { "-map_metadata", "-1", "-c", "copy" },
 
                 "tool_mute" => new[] { "-c:v", "copy", "-an" },
-                "tool_720p" => new[] { "-vf", "scale=-2:720", "-c:v", "libx264", "-crf", "23", "-c:a", "copy" },
                 "tool_trim_10s" => new[] { "-t", "10", "-c", "copy" },
 
                 "tool_normalize" => new[] { "-af", "loudnorm" },
