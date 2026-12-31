@@ -117,6 +117,27 @@ namespace OgConverter.Tests
             var alphaChoices = CompressionService.FormatChoices(CompressionKind.Image, alphaPng, CompressionMode.Lossy, hasAlpha: true);
             if (alphaChoices.Any(c => c.Key is "avif" or "jpg")) throw new Exception("Formats without transparency must not be offered for transparent images");
 
+            // The Convert wheel does offer them, so there transparent areas go onto white too
+            var alphaSources = new List<string> { alphaPng };
+            if (ffmpeg != null)
+            {
+                string alphaWebp = Path.Combine(dir, "logo_alpha_source.webp");
+                await MediaToolkit.RunAsync(ffmpeg, new[] { "-i", alphaPng, "-c:v", "libwebp", "-lossless", "1", alphaWebp });
+                alphaSources.Add(alphaWebp);
+            }
+            foreach (string source in alphaSources)
+            {
+                foreach (string ext in ffmpeg != null ? new[] { "jpg", "jfif", "avif" } : new[] { "jpg", "jfif" })
+                {
+                    var item = FormatRegistry.GetWheelItems(source, WheelMode.Convert).Find(i => i.Extension == ext)!;
+                    var job = await engine.ExecuteAsync(source, item, settings);
+                    if (!job.IsSuccess) throw new Exception($"Transparent {Path.GetExtension(source)} → {ext} failed: {job.ErrorMessage}");
+                    var px = Bgra(Decode(ext == "avif" ? await DecodeWithFFmpeg(ffmpeg!, job.TargetPath) : job.TargetPath));
+                    Console.WriteLine($"     Convert transparent {Path.GetExtension(source),-5} → {ext,-4} corner {px[2]},{px[1]},{px[0]}");
+                    if (px[0] < 235 || px[1] < 235 || px[2] < 235) throw new Exception($"Transparent corner should be white in the {ext}, got {px[2]},{px[1]},{px[0]}");
+                }
+            }
+
             // JPEG with EXIF orientation 6 (rotated 90°) and camera/GPS-ish metadata
             string camJpg = Path.Combine(dir, "camera.jpg");
             SaveJpegWithExif(CreatePhoto(1200, 800, alpha: false), camJpg, orientation: 6);

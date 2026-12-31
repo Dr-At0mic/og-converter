@@ -366,6 +366,21 @@ namespace OgConverter.Services
                 return;
             }
 
+            // JPEG has no transparency and AVIF is written without it: use the picture on white, like Compress does.
+            // Just dropping the transparency shows whatever color is stored under it, usually black.
+            if (ext is "jpg" or "jpeg" or "jfif" or "jif" or "avif" && await FlattenTransparencyAsync(input) is { } flat)
+            {
+                try
+                {
+                    await ConvertImageAsync(flat, targetPath, ext, settings, progress);
+                }
+                finally
+                {
+                    TryDelete(flat);
+                }
+                return;
+            }
+
             // FFmpeg conversions (Images, Audio, Video)
             if (IsFFmpegAvailable)
             {
@@ -379,6 +394,43 @@ namespace OgConverter.Services
             throw new InvalidOperationException(OperatingSystem.IsWindows()
                 ? $"FFmpeg is required to convert from .{sourceExt} to .{ext}. Install it (winget install Gyan.FFmpeg) or put ffmpeg.exe next to OG Converter, then restart OG Converter."
                 : $"FFmpeg is required to convert from .{sourceExt} to .{ext}. Install it ({InstallHints.Command("ffmpeg")}), then restart OG Converter.");
+        }
+
+        /// <summary>
+        /// A temporary PNG of a picture with its transparent areas on white, or null when it has none (or can't have any).
+        /// The caller deletes it.
+        /// </summary>
+        private async Task<string?> FlattenTransparencyAsync(string input)
+        {
+            // Not BMP: 32-bit ones often hold a meaningless, all-zero transparency
+            if (Path.GetExtension(input).ToLowerInvariant() is not (".png" or ".webp" or ".gif" or ".tiff" or ".tif" or ".ico" or ".avif")) return null;
+
+            string flat = TempFile("png");
+            // Decoded, flattened and saved on one thread; null when the system has no decoder for the format
+            bool? Flatten(string picture)
+            {
+                var image = ImageCodec.TryLoad(picture, applyOrientation: true, maxDimension: 0);
+                if (image == null) return null;
+                if (!image.HasAlpha) return false;
+                ImageCodec.SavePng(ImageCodec.FlattenIfTransparent(image), flat);
+                return true;
+            }
+
+            bool? flattened = await Task.Run(() => Flatten(input));
+            if (flattened == null && IsFFmpegAvailable)
+            {
+                string decoded = TempFile("png");
+                try
+                {
+                    await RunFFmpegAsync(input, new[] { "-i", input, "-frames:v", "1", "-update", "1", decoded }, null);
+                    flattened = await Task.Run(() => Flatten(decoded));
+                }
+                finally
+                {
+                    TryDelete(decoded);
+                }
+            }
+            return flattened == true ? flat : null;
         }
 
         private static bool NeedsRasterizing(string ext) => ext is "svg" or "heic" or "heif";
