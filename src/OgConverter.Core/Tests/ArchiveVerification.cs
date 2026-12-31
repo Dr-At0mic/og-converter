@@ -114,6 +114,42 @@ namespace OgConverter.Tests
                 File.Delete(archive);
             }
 
+            // --- Extract goes to the chosen output folder and never replaces files unless overwriting is on
+            string unpack = Path.Combine(tempDir, "unpack here");
+            string bundle = Path.Combine(tempDir, "app-1.2.zip");
+            using (var zip = System.IO.Compression.ZipFile.Open(bundle, System.IO.Compression.ZipArchiveMode.Create))
+            await using (var entry = new StreamWriter(zip.CreateEntry("notes.txt").Open())) await entry.WriteAsync("packed");
+            foreach (var extract in new[] { (Mode: WheelMode.Convert, Id: "extract"), (Mode: WheelMode.Tools, Id: "tool_extract") })
+            {
+                var item = FormatRegistry.GetWheelItems(bundle, extract.Mode).First(i => i.Id == extract.Id);
+                var custom = new AppSettings { SaveInSameDirectory = false, CustomOutputDirectory = Path.Combine(unpack, extract.Id) };
+                string expected = Path.Combine(custom.CustomOutputDirectory, "app-1.2_extracted"), note = Path.Combine(expected, "notes.txt");
+
+                var first = await engine.ExecuteAsync(bundle, item, custom);
+                Console.WriteLine($"     {extract.Id} to a chosen folder: Success={first.IsSuccess} {first.TargetPath} {first.ErrorMessage}");
+                if (!first.IsSuccess || first.TargetPath != expected || await File.ReadAllTextAsync(note) != "packed") throw new Exception("Extract ignored the output folder");
+
+                await File.WriteAllTextAsync(note, "edited");
+                var again = await engine.ExecuteAsync(bundle, item, custom);
+                if (!again.IsSuccess || again.TargetPath != expected + "_1" || await File.ReadAllTextAsync(note) != "edited") throw new Exception("Extracting again replaced an edited file");
+
+                custom.OverwriteExisting = true;
+                var over = await engine.ExecuteAsync(bundle, item, custom);
+                if (!over.IsSuccess || over.TargetPath != expected || await File.ReadAllTextAsync(note) != "packed") throw new Exception("Extract with overwrite on should reuse the folder");
+
+                // Two archives with the same name at once get a folder each; a damaged one leaves no empty folder behind
+                string twin = Path.Combine(tempDir, extract.Id), broken = Path.Combine(twin, "broken.zip");
+                Directory.CreateDirectory(twin);
+                File.Copy(bundle, Path.Combine(twin, "app-1.2.zip"));
+                custom = new AppSettings { SaveInSameDirectory = false, CustomOutputDirectory = Path.Combine(unpack, extract.Id + " twins") };
+                var both = await Task.WhenAll(engine.ExecuteAsync(bundle, item, custom), engine.ExecuteAsync(Path.Combine(twin, "app-1.2.zip"), item, custom));
+                if (both.Any(j => !j.IsSuccess) || both[0].TargetPath == both[1].TargetPath) throw new Exception("Archives with the same name were extracted into one folder");
+
+                await File.WriteAllTextAsync(broken, "not a zip");
+                var failed = await engine.ExecuteAsync(broken, item, custom);
+                if (failed.IsSuccess || Directory.Exists(Path.Combine(custom.CustomOutputDirectory, "broken_extracted"))) throw new Exception("A damaged archive should fail without leaving a folder");
+            }
+
             // --- Refused choices
             await Pack(folder, new ArchiveOptions { Format = "gz" }, "gz on a folder (refused)", expectSuccess: false);
             await Pack(folder, new ArchiveOptions { Format = "tar.gz", Password = "nope" }, "tar.gz + password (refused)", expectSuccess: false);
