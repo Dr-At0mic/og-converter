@@ -350,8 +350,40 @@ namespace OgConverter.Services
                 return;
             }
 
+            if (ext is "mp4" or "mkv" && await TryCopyStreamsAsync(job.SourcePath, targetPath, progress))
+            {
+                job.IsSuccess = true;
+                return;
+            }
+
             await ConvertImageAsync(job.SourcePath, targetPath, ext, settings, progress);
             job.IsSuccess = true;
+        }
+
+        /// <summary>
+        /// Moves a video that already holds what the MP4 option would produce (8-bit H.264 with AAC sound or none) into the
+        /// other container without re-encoding: about as fast as copying the file, at the original quality. False when
+        /// it has to be encoded after all, e.g. with several audio tracks, where FFmpeg picks the best one.
+        /// </summary>
+        private async Task<bool> TryCopyStreamsAsync(string src, string targetPath, IProgress<double>? progress)
+        {
+            if (!IsFFmpegAvailable || FormatRegistry.DetectCategory(src) != FileCategory.Video) return false;
+
+            var info = await MediaToolkit.ProbeAsync(_ffmpegPath!, src);
+            if (info is not { VideoCodec: "h264", PixelFormat: "yuv420p", AudioTracks: <= 1 } || (info.HasAudio && info.AudioCodec != "aac")) return false;
+
+            try
+            {
+                // V: real video, not cover art
+                await MediaToolkit.RunAsync(_ffmpegPath!, new[] { "-i", src, "-map", "0:V:0", "-map", "0:a?", "-c", "copy", targetPath }, info.DurationSeconds, progress);
+                return true;
+            }
+            catch (InvalidOperationException)
+            {
+                // Streams this container won't take as they are (e.g. missing timestamps): encode them
+                TryDelete(targetPath);
+                return false;
+            }
         }
 
         /// <summary>Image, audio and video conversions: PDFsharp for PDF output, FFmpeg for the rest, Windows' codecs without FFmpeg.</summary>

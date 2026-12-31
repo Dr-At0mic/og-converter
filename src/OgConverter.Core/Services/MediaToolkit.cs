@@ -25,6 +25,8 @@ namespace OgConverter.Services
         public string AudioCodec { get; set; } = "";
         public int AudioKbps { get; set; }
         public int AudioChannels { get; set; }
+        /// <summary>Audio streams in the file; the other audio properties describe the first.</summary>
+        public int AudioTracks { get; set; }
         public bool Is10Bit => PixelFormat.Contains("10") || PixelFormat.Contains("12");
         public bool HasLosslessAudio => AudioCodec.StartsWith("pcm", StringComparison.Ordinal) || AudioCodec is "flac" or "alac" or "wavpack" or "ape" or "tta" or "truehd" or "mlp";
     }
@@ -109,6 +111,7 @@ namespace OgConverter.Services
                 }
 
                 var a = Regex.Match(line, @"Audio:\s*([\w-]+)");
+                if (a.Success) info.AudioTracks++;
                 if (a.Success && !info.HasAudio)
                 {
                     info.HasAudio = true;
