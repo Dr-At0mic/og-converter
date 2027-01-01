@@ -71,6 +71,8 @@ namespace OgConverter.Platform.Windows
             try { metadata = (frame.Metadata as BitmapMetadata)?.Clone(); } catch { }
 
             BitmapSource bmp = frame;
+            // A pixel layout WPF has no name for, e.g. from Windows' WebP decoder: its transparency would go unnoticed
+            if (bmp.Format.ToString() == nameof(PixelFormats.Default)) bmp = new FormatConvertedBitmap(bmp, PixelFormats.Bgra32, null, 0);
             var format = bmp.Format;
             bool hasAlpha = format == PixelFormats.Bgra32 || format == PixelFormats.Pbgra32 || format == PixelFormats.Rgba64 ||
                             format == PixelFormats.Prgba64 || format == PixelFormats.Rgba128Float || format == PixelFormats.Prgba128Float ||

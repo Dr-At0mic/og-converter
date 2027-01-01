@@ -5,6 +5,19 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **Remove EXIF** now really removes the location, camera details and comments from JPEG, PNG, WebP, TIFF and GIF
+  pictures. Before, it could report success and leave them in the file. Clean and share such pictures again.
+- **Extract** uses the folder from **Settings › Output** and no longer replaces files when you extract an archive again,
+  unless **Replace existing files** is on.
+- **Transparent pictures** converted to JPG or AVIF get a white background instead of a black one.
+- **720p** works for WebM and portrait videos, and leaves videos that are already small enough alone.
+- **MP4 and MKV**: videos that only need a different container are copied instead of re-encoded, so they're done in
+  seconds at the original quality. Use **Compress** to make a video smaller.
+
+All contributed by FYI88.
+
 ## [1.12.0]
 
 - **Drag and shake** (Windows): while dragging files or folders, shake the mouse left and right (or up and down) a few

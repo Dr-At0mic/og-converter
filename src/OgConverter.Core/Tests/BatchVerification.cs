@@ -144,6 +144,35 @@ namespace OgConverter.Tests
                 if (Math.Abs(info.DurationSeconds - 2) > 0.2) throw new Exception($"{name} → {target} lasts {info.DurationSeconds} s");
             }
 
+            // Trimmed without re-encoding (the cut part is still in the file), turned or with subtitles: encoded, so nothing
+            // cut off comes back, the picture is upright and the subtitles stay
+            string whole = Path.Combine(dir, "whole.mp4"), srt = Path.Combine(dir, "lines.srt");
+            await MediaToolkit.RunAsync(engine.FFmpegPath, new[] { "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=6", "-f", "lavfi", "-i", "sine=duration=6",
+                "-c:v", "libx264", "-g", "250", "-pix_fmt", "yuv420p", "-c:a", "aac", whole });
+            File.WriteAllText(srt, "1\n00:00:01,000 --> 00:00:03,000\nHello\n");
+            foreach (var (name, before, after) in new[]
+            {
+                ("trimmed.mov", new[] { "-ss", "4" }, Array.Empty<string>()),
+                ("turned.mov", new[] { "-display_rotation", "90" }, Array.Empty<string>()),
+                ("subtitled.mp4", Array.Empty<string>(), new[] { "-i", srt, "-map", "0", "-map", "1", "-c:s", "mov_text" })
+            })
+            {
+                string source = Path.Combine(dir, name);
+                await MediaToolkit.RunAsync(engine.FFmpegPath, before.Concat(new[] { "-i", whole }).Concat(after).Concat(new[] { "-c:v", "copy", "-c:a", "copy", source }));
+                double seconds = name == "trimmed.mov" ? 2 : 6;
+                foreach (string target in name.EndsWith(".mp4") ? new[] { "mkv" } : new[] { "mkv", "mp4" })
+                {
+                    var job = await engine.ExecuteAsync(source, new WheelItem { Id = target, Title = target, Extension = target, Mode = WheelMode.Convert }, settings);
+                    if (!job.IsSuccess) throw new Exception($"{name} → {target} failed: {job.ErrorMessage}");
+                    var info = await MediaToolkit.ProbeAsync(engine.FFmpegPath, job.TargetPath);
+                    bool copied = await VideoHash(source) == await VideoHash(job.TargetPath);
+                    Console.WriteLine($"     {name,-13} → {target}: video copied={copied} {info.Width}x{info.Height} {info.DurationSeconds:0.0} s turned={info.HasRotation} subtitles={info.HasSubtitles}");
+                    if (copied || Math.Abs(info.DurationSeconds - seconds) > 0.2) throw new Exception($"{name} → {target} kept the part that was cut off");
+                    if (info.HasRotation || (name == "turned.mov" && (info.Width, info.Height) != (240, 320))) throw new Exception($"{name} → {target} isn't upright");
+                    if (name == "subtitled.mp4" && !info.HasSubtitles) throw new Exception($"{name} → {target} lost the subtitles");
+                }
+            }
+
             // Cancelling mid-encode stops FFmpeg quickly and leaves no half-written file
             string longClip = Path.Combine(dir, "long.mp4");
             await MediaToolkit.RunAsync(engine.FFmpegPath, new[] { "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=120",

@@ -48,6 +48,8 @@ namespace OgConverter.Tests
             File.WriteAllBytes(tiff, WithTiffMetadata(Encode(ImageEncoding.Tiff())));
             await CheckAsync(engine, settings, tiff);
 
+            await CheckMadeUpTiffsAsync(engine, settings, dir);
+
             string gif = Path.Combine(dir, "photo.gif");
             byte[] plainGif = Encode(ImageEncoding.Gif());
             File.WriteAllBytes(gif, plainGif[..^1].Concat(new byte[] { 0x21, 0xFE, (byte)SecretBytes.Length }).Concat(SecretBytes).Concat(new byte[] { 0, 0x3B }).ToArray());
@@ -62,6 +64,64 @@ namespace OgConverter.Tests
             await MediaToolkit.RunAsync(engine.FFmpegPath, new[] { "-i", testPng, "-c:v", "libwebp", webp });
             File.WriteAllBytes(webp, WithWebPMetadata(File.ReadAllBytes(webp), picture.Width, picture.Height, exif[6..]));
             await CheckAsync(engine, settings, webp, engine.FFmpegPath);
+        }
+
+        /// <summary>
+        /// TIFFs made to cause trouble: directories nested 300,000 deep, 60,000 entries pointing at the same 20 MB, and a
+        /// BigTIFF, which must be refused rather than reported as cleaned.
+        /// </summary>
+        private static async Task CheckMadeUpTiffsAsync(ConversionEngine engine, AppSettings settings, string dir)
+        {
+            static byte[] Build(Action<BinaryWriter> write)
+            {
+                using var ms = new MemoryStream();
+                using var w = new BinaryWriter(ms);
+                w.Write("II*\0"u8);
+                w.Write(8);
+                write(w);
+                return ms.ToArray();
+            }
+            static void Entry(BinaryWriter w, int tag, int type, int count, int value)
+            {
+                w.Write((ushort)tag);
+                w.Write((ushort)type);
+                w.Write(count);
+                w.Write(value);
+            }
+            static byte[] Nested(int tag) => Build(w =>
+            {
+                for (int i = 0, at = 8; i < 300_000; i++, at += 18)
+                {
+                    w.Write((ushort)1);
+                    Entry(w, tag, 4, 1, i < 299_999 ? at + 18 : 0);
+                    w.Write(0);
+                }
+            });
+            static byte[] Overlapping(int tag, int type, int count) => Build(w =>
+            {
+                w.Write((ushort)60_000);
+                for (int i = 0; i < 60_000; i++) Entry(w, tag, type, count, 8 + 2 + 60_000 * 12 + 4);
+                w.Write(0);
+                w.Write(new byte[20_000_000]);
+            });
+
+            var files = new (string Name, byte[] Data, bool Refused)[]
+            {
+                ("nested", Nested(0x014A), false), ("nested_exif", Nested(0x8769), false),
+                ("overlapping", Overlapping(0x010E, 2, 20_000_000), true), ("overlapping_pages", Overlapping(0x014A, 4, 5_000_000), true),
+                ("big", "II+\0"u8.ToArray().Concat(new byte[40]).Concat(SecretBytes).ToArray(), true)
+            };
+            foreach (var (name, data, refused) in files)
+            {
+                string src = Path.Combine(dir, name + ".tiff");
+                File.WriteAllBytes(src, data);
+                var item = FormatRegistry.GetWheelItems(src, WheelMode.Tools).First(i => i.Id == "tool_strip_meta");
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var job = await engine.ExecuteAsync(src, item, settings);
+                Console.WriteLine($"     Made-up TIFF {name,-17} Success={job.IsSuccess} {clock.ElapsedMilliseconds} ms {job.ErrorMessage}");
+                if (job.IsSuccess == refused || clock.ElapsedMilliseconds > 10_000) throw new Exception($"Remove EXIF on the made-up TIFF '{name}': Success={job.IsSuccess} after {clock.ElapsedMilliseconds} ms");
+                File.Delete(src);
+            }
         }
 
         /// <summary>Runs Remove EXIF and returns the cleaned file. With <paramref name="ffmpeg"/>, that decodes the pixels to compare.</summary>

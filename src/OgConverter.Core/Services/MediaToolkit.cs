@@ -27,6 +27,9 @@ namespace OgConverter.Services
         public int AudioChannels { get; set; }
         /// <summary>Audio streams in the file; the other audio properties describe the first.</summary>
         public int AudioTracks { get; set; }
+        public bool HasSubtitles { get; set; }
+        /// <summary>The picture is stored turned or mirrored and players are told how to show it, as phones do.</summary>
+        public bool HasRotation { get; set; }
         public bool Is10Bit => PixelFormat.Contains("10") || PixelFormat.Contains("12");
         public bool HasLosslessAudio => AudioCodec.StartsWith("pcm", StringComparison.Ordinal) || AudioCodec is "flac" or "alac" or "wavpack" or "ape" or "tta" or "truehd" or "mlp";
     }
@@ -110,6 +113,7 @@ namespace OgConverter.Services
                     continue;
                 }
 
+                if (Regex.IsMatch(line, @"Subtitle:\s")) info.HasSubtitles = true;
                 var a = Regex.Match(line, @"Audio:\s*([\w-]+)");
                 if (a.Success) info.AudioTracks++;
                 if (a.Success && !info.HasAudio)
@@ -121,6 +125,8 @@ namespace OgConverter.Services
                     info.AudioChannels = line.Contains("mono") ? 1 : line.Contains("stereo") ? 2 : line.Contains("5.1") ? 6 : 2;
                 }
             }
+
+            info.HasRotation = Regex.IsMatch(text, @"display ?matrix:", RegexOptions.IgnoreCase);
 
             // A rotated phone video is stored landscape; FFmpeg auto-rotates when encoding, so report what the viewer sees
             var rot = Regex.Match(text, @"rotation of (-?[\d.]+) degrees");

@@ -27,6 +27,12 @@ namespace OgConverter.Services
                 return true;
             }
 
+            if (Matches(b, 0, "II+\0") || Matches(b, 0, "MM\0+"))
+            {
+                // FFmpeg would pass the whole file through, metadata included
+                throw new InvalidOperationException("This is a BigTIFF picture. Its metadata can't be removed.");
+            }
+
             byte[]? clean;
             try
             {
@@ -36,7 +42,7 @@ namespace OgConverter.Services
                       : Matches(b, 0, "II*\0") || Matches(b, 0, "MM\0*") ? new TiffCleaner(b).Clean()
                       : null;
             }
-            catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException)
+            catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or OverflowException or InvalidDataException)
             {
                 // A length or offset pointing outside the file
                 throw new InvalidOperationException("This picture is damaged, so its metadata can't be removed.", ex);
@@ -213,6 +219,9 @@ namespace OgConverter.Services
             private readonly byte[] _b;
             private readonly bool _big;
             private readonly HashSet<int> _seen = new();
+            /// <summary>Directories still to do. A list, not recursion: a made-up file can nest them without end.</summary>
+            private readonly Stack<(int Ifd, bool Erase)> _pending = new();
+            private long _work;
 
             public TiffCleaner(byte[] tiff)
             {
@@ -222,8 +231,23 @@ namespace OgConverter.Services
 
             public byte[] Clean()
             {
-                CleanDirectories(U32(4));
+                _pending.Push((U32(4), false));
+                while (_pending.TryPop(out var next))
+                {
+                    if (next.Erase) EraseDirectory(next.Ifd);
+                    else CleanDirectories(next.Ifd);
+                }
                 return _b;
+            }
+
+            /// <summary>
+            /// Counts the bytes gone through. A real file's parts don't overlap, so this stays below the file's size; one
+            /// that points at the same area over and over would take hours.
+            /// </summary>
+            private void Count(int bytes)
+            {
+                _work += bytes;
+                if (_work > 4L * _b.Length + 4096) throw new InvalidDataException("Overlapping TIFF data.");
             }
 
             private int U16(int at) => _big ? BinaryPrimitives.ReadUInt16BigEndian(_b.AsSpan(at)) : BinaryPrimitives.ReadUInt16LittleEndian(_b.AsSpan(at));
@@ -243,6 +267,7 @@ namespace OgConverter.Services
                 while (ifd != 0 && _seen.Add(ifd))
                 {
                     int count = U16(ifd), kept = 0;
+                    Count(2 + count * 12);
                     int next = U32(ifd + 2 + count * 12);
                     for (int i = 0; i < count; i++)
                     {
@@ -255,7 +280,8 @@ namespace OgConverter.Services
                         if (tag == SubIfds)
                         {
                             var (at, length) = Value(entry);
-                            for (int o = 0; o + 4 <= length; o += 4) CleanDirectories(U32(at + o));
+                            Count(length);
+                            for (int o = 0; o + 4 <= length; o += 4) _pending.Push((U32(at + o), false));
                         }
                         if (kept != i) _b.AsSpan(entry, 12).CopyTo(_b.AsSpan(ifd + 2 + kept * 12));
                         kept++;
@@ -281,20 +307,22 @@ namespace OgConverter.Services
                 }
             }
 
-            /// <summary>Clears an entry's value; for the EXIF and GPS directories, everything in them too.</summary>
+            /// <summary>Clears a whole EXIF or GPS directory with everything its entries point to.</summary>
+            private void EraseDirectory(int ifd)
+            {
+                if (ifd == 0 || !_seen.Add(ifd)) return;
+                int count = U16(ifd);
+                Count(2 + count * 12);
+                for (int i = 0; i < count; i++) Blank(ifd + 2 + i * 12, U16(ifd + 2 + i * 12));
+                _b.AsSpan(ifd, 2 + count * 12).Clear();
+            }
+
+            /// <summary>Clears an entry's value; the EXIF and GPS directories it points to are erased later.</summary>
             private void Blank(int entry, int tag)
             {
-                if (tag is ExifIfd or GpsIfd or InteropIfd)
-                {
-                    int ifd = U32(entry + 8);
-                    if (ifd != 0 && _seen.Add(ifd))
-                    {
-                        int count = U16(ifd);
-                        for (int i = 0; i < count; i++) Blank(ifd + 2 + i * 12, U16(ifd + 2 + i * 12));
-                        _b.AsSpan(ifd, 2 + count * 12).Clear();
-                    }
-                }
+                if (tag is ExifIfd or GpsIfd or InteropIfd) _pending.Push((U32(entry + 8), true));
                 var (at, length) = Value(entry);
+                Count(length);
                 _b.AsSpan(at, length).Clear();
             }
         }
