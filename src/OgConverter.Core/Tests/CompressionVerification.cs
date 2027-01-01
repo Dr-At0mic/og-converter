@@ -237,6 +237,23 @@ namespace OgConverter.Tests
                 // Lossless re-encodes of an already-compressed MP4 usually grow; refusing (and cleaning up) is correct
                 await Run(video, new CompressionOptions { Mode = CompressionMode.Lossless, Format = "x264", Speed = 0 }, "Video lossless H.264", mayRefuse: true);
 
+                // The 720p tool: every container, phone videos by their short side, and never larger than the original
+                foreach (var (name, size, codec, expected) in new[]
+                {
+                    ("wide.mp4", "1920x1080", "libx264", (1280, 720)), ("wide.webm", "1920x1080", "libvpx-vp9", (1280, 720)),
+                    ("tall.mp4", "1080x1920", "libx264", (720, 1280)), ("small.mp4", "640x360", "libx264", (0, 0))
+                })
+                {
+                    string source = Path.Combine(dir, name);
+                    await MediaToolkit.RunAsync(ffmpeg, new[] { "-f", "lavfi", "-i", $"testsrc2=s={size}:r=10:d=1", "-f", "lavfi", "-i", "sine=d=1", "-c:v", codec, "-pix_fmt", "yuv420p", source });
+                    var item = FormatRegistry.GetWheelItems(source, WheelMode.Tools).Find(i => i.Id == "tool_720p")!;
+                    var job = await engine.ExecuteAsync(source, item, settings);
+                    var vi = job.IsSuccess ? await MediaToolkit.ProbeAsync(ffmpeg, job.TargetPath) : new MediaInfo();
+                    Console.WriteLine($"     720p {name,-10} {size,-9} → Success={job.IsSuccess} {vi.Width}x{vi.Height} audio={vi.HasAudio} {job.ErrorMessage}");
+                    if ((vi.Width, vi.Height) != expected || vi.HasAudio != job.IsSuccess) throw new Exception($"720p {name}: expected {expected}, got {vi.Width}x{vi.Height} {job.ErrorMessage}");
+                    if (!job.IsSuccess && (job.ErrorMessage?.StartsWith("Already", StringComparison.Ordinal) != true || File.Exists(job.TargetPath))) throw new Exception("720p should say why it left a small video alone");
+                }
+
                 // A near-uncompressed capture is where lossless shines
                 string raw = Path.Combine(dir, "capture.avi");
                 await MediaToolkit.RunAsync(ffmpeg, new[] { "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=2", "-f", "lavfi", "-i", "sine=d=2", "-c:v", "rawvideo", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", raw });

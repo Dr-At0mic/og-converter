@@ -242,6 +242,29 @@ namespace OgConverter.Services
             return target;
         }
 
+        /// <summary>
+        /// Scales a video down to 720p by its short side, so upright phone videos become 720 wide. Sound is copied.
+        /// Refuses videos that are already that small. Returns the output path.
+        /// </summary>
+        public static async Task<string> ScaleTo720Async(string ffmpeg, string src, Func<string, string, string> targetFor, IProgress<double>? progress)
+        {
+            var info = await MediaToolkit.ProbeAsync(ffmpeg, src);
+            int shortSide = Math.Min(info.Width, info.Height);
+            if (shortSide is > 0 and <= 720)
+            {
+                throw new InvalidOperationException($"Already 720p or smaller ({info.Width} × {info.Height}), so there's nothing to scale down.");
+            }
+
+            string ext = Path.GetExtension(src).TrimStart('.').ToLowerInvariant();
+            string target = targetFor(ext, "_tool_720p");
+            var args = new List<string> { "-i", src, "-vf", "scale='if(gte(iw,ih),-2,720)':'if(gte(iw,ih),720,-2)'" };
+            // WebM can't hold H.264
+            args.AddRange(ext == "webm" ? VideoCodecArgs(ext, 0) : new[] { "-c:v", "libx264", "-crf", "23" });
+            args.AddRange(new[] { "-c:a", "copy", target });
+            await MediaToolkit.RunAsync(ffmpeg, args, info.DurationSeconds, progress);
+            return target;
+        }
+
         /// <summary>Saves the frame from the middle of a video (or <paramref name="seconds"/> in) as a PNG. Returns the output path.</summary>
         public static async Task<string> SnapshotAsync(string ffmpeg, string src, Func<string, string, string> targetFor, double? seconds = null)
         {
