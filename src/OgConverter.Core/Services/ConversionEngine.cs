@@ -609,6 +609,9 @@ namespace OgConverter.Services
             string targetPath = GetTargetFilePath(job.SourcePath, sourceExt, settings, $"_{job.Option.Id}");
             job.TargetPath = targetPath;
 
+            // Remove EXIF: byte-level, no re-encoding; only formats it doesn't know (AVIF, BMP, ICO) go on to FFmpeg
+            if (job.Option.Id == "tool_strip_meta" && await Task.Run(() => ImageMetadata.TryStrip(job.SourcePath, targetPath))) return;
+
             if (!IsFFmpegAvailable)
             {
                 throw new InvalidOperationException("FFmpeg is required for advanced file tools.");
