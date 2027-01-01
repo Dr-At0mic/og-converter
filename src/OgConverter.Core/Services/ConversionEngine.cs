@@ -189,7 +189,7 @@ namespace OgConverter.Services
             // Archive Extraction
             if (job.Option.Id == "extract")
             {
-                job.TargetPath = await ExtractArchiveAsync(job.SourcePath);
+                job.TargetPath = await ExtractArchiveAsync(job.SourcePath, settings);
                 job.IsSuccess = true;
                 return;
             }
@@ -430,10 +430,34 @@ namespace OgConverter.Services
             try { File.Delete(path); } catch { }
         }
 
-        private static async Task<string> ExtractArchiveAsync(string src)
+        private static readonly object ExtractFolderLock = new();
+
+        /// <summary>
+        /// Unpacks into "name_extracted" in the output folder. When that exists, a number is added so no files in it are
+        /// replaced, unless overwriting is on. A folder made for an archive that can't be opened is removed again.
+        /// </summary>
+        private static async Task<string> ExtractArchiveAsync(string src, AppSettings settings)
         {
-            string dir = Path.Combine(Path.GetDirectoryName(src)!, ArchiveService.BaseName(src) + "_extracted");
-            await ArchiveService.ExtractAsync(src, dir);
+            string wanted = Path.Combine(GetOutputDirectory(src, settings), ArchiveService.BaseName(src) + "_extracted");
+            string dir = wanted;
+            bool created;
+            // Picked and created in one step, so archives with the same name extracted at once don't share a folder
+            lock (ExtractFolderLock)
+            {
+                for (int i = 1; File.Exists(dir) || (Directory.Exists(dir) && !settings.OverwriteExisting); i++) dir = $"{wanted}_{i}";
+                created = !Directory.Exists(dir);
+                Directory.CreateDirectory(dir);
+            }
+
+            try
+            {
+                await ArchiveService.ExtractAsync(src, dir);
+            }
+            catch when (created)
+            {
+                try { Directory.Delete(dir, true); } catch { }
+                throw;
+            }
             return dir;
         }
 
@@ -504,7 +528,7 @@ namespace OgConverter.Services
             // Extract Archive
             if (job.Option.Id == "tool_extract")
             {
-                job.TargetPath = await ExtractArchiveAsync(job.SourcePath);
+                job.TargetPath = await ExtractArchiveAsync(job.SourcePath, settings);
                 job.IsSuccess = true;
                 return;
             }
