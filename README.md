@@ -154,7 +154,7 @@ Packs a file or folder in the format you pick, with that format's own settings. 
   apps all the memory it has. One picture always uses one core; parallel jobs speed up folders of photos.
 - **Progress**: long jobs show progress in Recent activity and a toast. Quitting OG Converter stops any Guetzli, 7-Zip or WinRAR still running.
 - **Helpers**: when a choice needs 7-Zip, WinRAR or Guetzli, the dialog shows an **Install** / **Download** button for it.
-- Every format can be extracted again from the Convert wheel (**Extract**).
+- Every format can be extracted again from the Convert wheel (**Extract**), into a new folder in your **Save location**.
 
 ### Password-protected archives (Actions › Protect)
 
@@ -412,7 +412,7 @@ dotnet run --project src\OgConverter.Windows -- --test
 ```
 
 `--test markdown,everyday,archive,protection` runs only those sections: `markdown` (README outputs), `everyday` (web pages, SVG, HEIC, OCR,
-rotate/snapshot, archive extraction and the newer actions), `archive` (the Archive action and Guetzli) and `protection` (every Protect
+rotate/snapshot, archive extraction and the newer actions), `metadata` (Remove EXIF), `archive` (the Archive action and Guetzli) and `protection` (every Protect
 method, including password 7z/RAR, and Unlock).
 
 `dotnet run --project src\OgConverter.Windows -- --snapshot <folder>` renders every screen, dialog and installed template to PNG for visual review.
@@ -547,7 +547,9 @@ OGConverter/
 │   │   │   ├── ImageCodec.cs             # Decode/encode through the image backend, EXIF orientation, lossless JPEG cleanup
 │   │   │   ├── PdfCompressor.cs          # PDF image downsampling & stream optimization
 │   │   │   ├── OfficeCompressor.cs       # DOCX/XLSX/PPTX/ODF picture compression & re-packing
+│   │   │   ├── ImageMetadata.cs          # Remove EXIF: strips metadata without re-encoding
 │   │   │   ├── MediaToolkit.cs           # FFmpeg runner with progress, media probe, GPU encoder detection
+│   │   │   ├── Mp4Edits.cs               # Finds trimmed-off parts still stored in MP4/MOV files
 │   │   │   ├── MediaEditService.cs       # Crop & Rotate (images, GIF, video), Trim, Snapshot, preview frames
 │   │   │   ├── ImageSequenceService.cs   # Export video frames as numbered PNG (8/16-bit) or OpenEXR (32-bit float) images
 │   │   │   ├── DocumentEngine.cs         # Office (through Platform.Office) / LibreOffice conversions, Markdown

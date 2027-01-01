@@ -5,7 +5,7 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
-## [Unreleased]
+## [1.13.0]
 
 - **Remove EXIF** now really removes the location, camera details and comments from JPEG, PNG, WebP, TIFF and GIF
   pictures. Before, it could report success and leave them in the file. Clean and share such pictures again.

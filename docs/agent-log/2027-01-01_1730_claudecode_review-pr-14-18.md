@@ -44,5 +44,5 @@ Nothing malicious: no network code, process launches outside the existing FFmpeg
 - Full unmodified `--test` with the fixes: passes on Windows (clipboard checks included) and on the Linux VM (`exit=0`).
 
 ## 7. Handover / Next Steps
-- Nothing is pushed. Ask the user before pushing `review/pr-14-18` to `main`, then release (the changelog has an `[Unreleased]` section).
+- The user approved "Push and release": pushed to `main` and tagged v1.13.0. README updated. Store package: `dist/store/OGConverter_1.13.0.0_x64.msix` (git-ignored); the user uploads it.
 - #15's shared-folder case with overwriting on is not changed.
