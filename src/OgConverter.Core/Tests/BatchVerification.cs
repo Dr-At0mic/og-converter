@@ -113,6 +113,37 @@ namespace OgConverter.Tests
                 string.Equals(both[0].TargetPath, both[1].TargetPath, StringComparison.OrdinalIgnoreCase))
                 throw new Exception("Parallel jobs wrote the same output");
 
+            // H.264/AAC between MP4, MOV and MKV: the same streams in another container. Anything else is still encoded.
+            async Task<string> VideoHash(string file)
+            {
+                string hash = file + ".hash.txt";
+                await MediaToolkit.RunAsync(engine.FFmpegPath!, new[] { "-i", file, "-map", "0:v:0", "-c", "copy", "-bsf:v", "h264_mp4toannexb", "-f", "hash", hash });
+                return File.ReadAllText(hash);
+            }
+            var tone = new[] { "-f", "lavfi", "-i", "sine=duration=2" };
+            foreach (var (name, target, inputs2, args, copied) in new[]
+            {
+                ("rec.mkv", "mp4", tone, new[] { "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac" }, true),
+                ("phone.mov", "mkv", tone, new[] { "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac" }, true),
+                ("silent.mkv", "mp4", Array.Empty<string>(), new[] { "-c:v", "libx264", "-pix_fmt", "yuv420p" }, true),
+                ("yuv444.mkv", "mp4", tone, new[] { "-c:v", "libx264", "-pix_fmt", "yuv444p", "-c:a", "aac" }, false),
+                ("opus.mkv", "mp4", tone, new[] { "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "libopus" }, false),
+                ("twotracks.mkv", "mp4", tone.Concat(tone).ToArray(), new[] { "-map", "0:v", "-map", "1:a", "-map", "2:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac" }, false)
+            })
+            {
+                string source = Path.Combine(dir, name);
+                await MediaToolkit.RunAsync(engine.FFmpegPath, new[] { "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=2" }.Concat(inputs2).Concat(args).Append(source));
+                double progress = 0;
+                var job = await engine.ExecuteAsync(source, new WheelItem { Id = target, Title = target, Extension = target, Mode = WheelMode.Convert }, settings, null, new SyncProgress(f => progress = f));
+                if (!job.IsSuccess) throw new Exception($"{name} → {target} failed: {job.ErrorMessage}");
+                bool same = await VideoHash(source) == await VideoHash(job.TargetPath);
+                var info = await MediaToolkit.ProbeAsync(engine.FFmpegPath, job.TargetPath);
+                Console.WriteLine($"     {name,-13} → {target}: video copied={same} {info.VideoCodec} {info.PixelFormat} audio={info.AudioCodec}");
+                if (same != copied) throw new Exception($"{name} → {target}: expected copied={copied}");
+                if (target == "mp4" && (info.PixelFormat != "yuv420p" || info.HasAudio != (inputs2.Length > 0) || (info.HasAudio && info.AudioCodec != "aac"))) throw new Exception($"{name} → {target} wouldn't play everywhere");
+                if (Math.Abs(info.DurationSeconds - 2) > 0.2) throw new Exception($"{name} → {target} lasts {info.DurationSeconds} s");
+            }
+
             // Cancelling mid-encode stops FFmpeg quickly and leaves no half-written file
             string longClip = Path.Combine(dir, "long.mp4");
             await MediaToolkit.RunAsync(engine.FFmpegPath, new[] { "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=120",
